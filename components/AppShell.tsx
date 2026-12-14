@@ -25,7 +25,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.25em] text-[#4edea3]">StockSense AI</p>
-              <p className="text-xs text-[#9aa0a6]">Market intelligence</p>
+              <p className="text-xs text-[#9aa0a6]">Demo market workspace</p>
             </div>
           </div>
 
@@ -49,16 +49,21 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="flex items-center gap-3">
-            <button className="rounded-full border border-[#2b2b2b] p-2 text-[#adadad] transition hover:bg-[#171717] hover:text-white" aria-label="Account profile">
+            <button type="button" disabled title="Accounts are not connected yet" className="cursor-not-allowed rounded-full border border-[#2b2b2b] p-2 text-[#adadad] opacity-60" aria-label="Account profile unavailable">
               <UserCircle2 className="h-4 w-4" />
             </button>
           </div>
         </div>
       </header>
 
+      <div className="border-b border-amber-400/20 bg-amber-400/10 px-4 py-2 text-center text-xs text-amber-100 sm:px-6">
+        Demo workspace: dashboard, portfolio, and workspace values are sample
+        data. Stock search on the Portfolio page uses live market data.
+      </div>
+
       <main className="pb-24">{children}</main>
 
-      <CommandBar label="AI copilot" placeholder="Ask for a market readout or next move..." />
+      <CommandBar label="Demo" placeholder="AI copilot is not connected yet" />
 
       <nav className="fixed bottom-0 left-0 z-40 flex w-full items-center justify-around border-t border-[#262626] bg-[#0e0e0e]/95 px-4 py-3 md:hidden">
         {navItems.map((item) => {

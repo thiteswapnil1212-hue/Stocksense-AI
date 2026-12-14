@@ -10,35 +10,60 @@ function normalizeSymbol(symbol: string): string {
 
 export async function fetchStockQuote(symbol: string): Promise<StockQuote> {
   const normalizedSymbol = normalizeSymbol(symbol);
-  const rawQuote = (await getYahooFinance().quote(normalizedSymbol)) as any;
+  const yahoo = getYahooFinance();
+
+  // Yahoo's quote endpoint uses regularMarket* field names and does not
+  // include sector/industry. quoteSummary supplies the profile fields and
+  // dividend yield as a decimal fraction (0.0032 = 0.32%). Summary data is
+  // enrichment only: a summary failure must not break the core quote.
+  const [rawQuote, summary] = await Promise.all([
+    yahoo.quote(normalizedSymbol) as Promise<any>,
+    yahoo
+      .quoteSummary(normalizedSymbol, {
+        modules: ["assetProfile", "summaryDetail"],
+      })
+      .catch(() => null) as Promise<any>,
+  ]);
+
   if (!rawQuote || !rawQuote.symbol) {
     throw new Error(`Unable to resolve quote for ${normalizedSymbol}`);
   }
+
+  const profile = summary?.assetProfile ?? {};
+  const detail = summary?.summaryDetail ?? {};
 
   return {
     symbol: normalizedSymbol,
     shortName: rawQuote.shortName,
     longName: rawQuote.longName,
     currency: rawQuote.currency,
-    exchangeName: rawQuote.exchangeName,
+    exchangeName: rawQuote.fullExchangeName ?? rawQuote.exchangeName,
     marketState: rawQuote.marketState,
     regularMarketPrice: rawQuote.regularMarketPrice,
     regularMarketChange: rawQuote.regularMarketChange,
     regularMarketChangePercent: rawQuote.regularMarketChangePercent,
-    previousClose: rawQuote.previousClose,
-    open: rawQuote.open,
-    dayHigh: rawQuote.dayHigh,
-    dayLow: rawQuote.dayLow,
-    fiftyTwoWeekHigh: rawQuote.fiftyTwoWeekHigh,
-    fiftyTwoWeekLow: rawQuote.fiftyTwoWeekLow,
-    marketCap: rawQuote.marketCap,
-    trailingPE: rawQuote.trailingPE,
-    dividendYield: rawQuote.dividendYield,
+    previousClose:
+      rawQuote.regularMarketPreviousClose ?? detail.previousClose,
+    open: rawQuote.regularMarketOpen ?? detail.open,
+    dayHigh: rawQuote.regularMarketDayHigh ?? detail.dayHigh,
+    dayLow: rawQuote.regularMarketDayLow ?? detail.dayLow,
+    fiftyTwoWeekHigh: rawQuote.fiftyTwoWeekHigh ?? detail.fiftyTwoWeekHigh,
+    fiftyTwoWeekLow: rawQuote.fiftyTwoWeekLow ?? detail.fiftyTwoWeekLow,
+    marketCap: rawQuote.marketCap ?? detail.marketCap,
+    trailingPE: rawQuote.trailingPE ?? detail.trailingPE,
+    // Normalize to a decimal fraction for the UI. quoteSummary already
+    // returns that form; the quote endpoint returns percent units.
+    dividendYield:
+      detail.dividendYield ??
+      (typeof rawQuote.dividendYield === "number"
+        ? rawQuote.dividendYield / 100
+        : undefined),
     regularMarketVolume: rawQuote.regularMarketVolume,
-    averageDailyVolume3Month: rawQuote.averageDailyVolume3Month,
-    website: rawQuote.website,
-    sector: rawQuote.sector,
-    industry: rawQuote.industry,
+    averageDailyVolume3Month:
+      rawQuote.averageDailyVolume3Month ?? detail.averageVolume,
+    website: profile.website ?? rawQuote.website,
+    sector: profile.sector ?? rawQuote.sector,
+    industry: profile.industry ?? rawQuote.industry,
   };
 }
 
@@ -186,12 +211,41 @@ export async function fetchSearchSuggestionsWithCache(query: string): Promise<Se
 
 export async function fetchStockNewsBySymbol(symbol: string): Promise<StockNewsItem[]> {
   const normalizedSymbol = normalizeSymbol(symbol);
-  const searchResult = (await getYahooFinance().search(`${normalizedSymbol} news`, {
-    lang: "en-US",
-    region: DEFAULT_REGION,
-  })) as any;
+  const yahoo = getYahooFinance();
 
-  const news = Array.isArray(searchResult?.news) ? searchResult.news : [];
+  // Searching "<symbol> news" returns no Yahoo news for major symbols.
+  // Search the symbol itself, then the base ticker for exchange-suffixed
+  // symbols (RELIANCE.NS -> RELIANCE), keeping only stories Yahoo tags as
+  // related to the full symbol so unrelated headlines are not shown.
+  const queries = Array.from(
+    new Set([normalizedSymbol, normalizedSymbol.split(".")[0]])
+  );
+  const collected: any[] = [];
+  const seen = new Set<string>();
+
+  for (const query of queries) {
+    const searchResult = (await yahoo.search(query, {
+      lang: "en-US",
+      region: DEFAULT_REGION,
+    })) as any;
+    const items = Array.isArray(searchResult?.news) ? searchResult.news : [];
+
+    for (const item of items) {
+      const related = Array.isArray(item.relatedTickers)
+        ? item.relatedTickers
+        : [];
+      const id = item.uuid || item.link;
+      if (!related.includes(normalizedSymbol) || !id || seen.has(id)) {
+        continue;
+      }
+      seen.add(id);
+      collected.push(item);
+    }
+
+    if (collected.length >= 5) break;
+  }
+
+  const news = collected.slice(0, 5);
 
   return news.map((item: any, index: number) => ({
     id: item.uuid || item.link || `${normalizedSymbol}-${index}`,

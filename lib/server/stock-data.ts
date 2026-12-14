@@ -42,8 +42,8 @@ export async function fetchStockQuote(symbol: string): Promise<StockQuote> {
   };
 }
 
-type ChartInterval = "1d" | "1m" | "2m" | "5m" | "15m" | "30m" | "60m" | "90m" | "1h" | "5d" | "1wk" | "3mo";
-type ChartRange = "1mo" | "1d" | "5d" | "3mo";
+export type ChartInterval = "1d" | "1m" | "2m" | "5m" | "15m" | "30m" | "60m" | "90m" | "1h" | "5d" | "1wk" | "3mo";
+export type ChartRange = "1mo" | "1d" | "5d" | "3mo";
 
 function getChartPeriod(range: ChartRange): { period1: Date; period2: Date } {
   const period2 = new Date();
@@ -126,11 +126,23 @@ export async function fetchTrendingSymbols(): Promise<TrendingSymbol[]> {
 }
 
 export async function fetchStockQuoteWithCache(symbol: string): Promise<StockQuote> {
-  return cacheValue(`stock:${symbol.toUpperCase()}:quote`, 60, () => fetchStockQuote(symbol));
+  const normalizedSymbol = normalizeSymbol(symbol);
+  return cacheValue(`stock:${normalizedSymbol}:quote`, 60, () =>
+    fetchStockQuote(normalizedSymbol)
+  );
 }
 
-export async function fetchStockCandlesWithCache(symbol: string): Promise<StockCandle[]> {
-  return cacheValue(`stock:${symbol.toUpperCase()}:candles`, 300, () => fetchStockCandles(symbol));
+export async function fetchStockCandlesWithCache(
+  symbol: string,
+  range: ChartRange = "1mo",
+  interval: ChartInterval = "1d"
+): Promise<StockCandle[]> {
+  const normalizedSymbol = normalizeSymbol(symbol);
+  return cacheValue(
+    `stock:${normalizedSymbol}:candles:${range}:${interval}`,
+    300,
+    () => fetchStockCandles(normalizedSymbol, range, interval)
+  );
 }
 
 export async function fetchTrendingSymbolsWithCache(): Promise<TrendingSymbol[]> {
@@ -139,7 +151,9 @@ export async function fetchTrendingSymbolsWithCache(): Promise<TrendingSymbol[]>
 
 export async function fetchStockNewsWithCache(query: string): Promise<StockNewsItem[]> {
   const normalizedQuery = query.trim().toLowerCase() || "stock market";
-  return cacheValue(`stock:news:${normalizedQuery}`, 600, () => fetchStockNews(query));
+  return cacheValue(`stock:news:${normalizedQuery}`, 600, () =>
+    fetchStockNews(normalizedQuery)
+  );
 }
 
 export async function fetchSearchSuggestions(query: string): Promise<SearchSuggestion[]> {
@@ -165,7 +179,9 @@ export async function fetchSearchSuggestions(query: string): Promise<SearchSugge
 
 export async function fetchSearchSuggestionsWithCache(query: string): Promise<SearchSuggestion[]> {
   const normalizedQuery = query.trim().toLowerCase();
-  return cacheValue(`stock:search:${normalizedQuery}`, 120, () => fetchSearchSuggestions(query));
+  return cacheValue(`stock:search:${normalizedQuery}`, 120, () =>
+    fetchSearchSuggestions(normalizedQuery)
+  );
 }
 
 export async function fetchStockNewsBySymbol(symbol: string): Promise<StockNewsItem[]> {

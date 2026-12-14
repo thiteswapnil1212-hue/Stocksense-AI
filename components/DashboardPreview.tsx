@@ -37,7 +37,7 @@ function Sparkline({ values }: { values: number[] }) {
     .join(' ');
 
   return (
-    <svg viewBox="0 0 100 100" className="h-10 w-full overflow-visible">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-10 w-full overflow-visible">
       <polyline
         fill="none"
         stroke="#4f7cff"
@@ -85,24 +85,24 @@ function TradingChart() {
 export function DashboardPreview() {
   return (
     <motion.section
-      initial={{ opacity: 0, y: 20 }}
+      initial={false}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.65, ease: 'easeOut' }}
-      className="relative z-10 mx-auto mt-12 flex w-[min(1200px,100%)] flex-col gap-6 rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-[0_40px_120px_rgba(0,0,0,0.23)] backdrop-blur-2xl md:p-8"
+      className="relative z-10 mx-auto mt-6 flex w-full max-w-[1500px] flex-col gap-6 rounded-[2rem] border border-white/10 bg-white/5 p-4 shadow-[0_40px_120px_rgba(0,0,0,0.23)] backdrop-blur-2xl sm:p-6 md:p-8"
     >
-      <div className="grid gap-6 xl:grid-cols-[280px_minmax(420px,1fr)_320px] xl:items-start">
+      <div className="grid min-w-0 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] 2xl:grid-cols-[260px_minmax(0,1fr)_300px] 2xl:items-start">
         <aside className="space-y-6 rounded-[1.75rem] border border-white/10 bg-slate-950/80 p-5 shadow-xl shadow-slate-950/20">
-          <div className="flex items-center justify-between gap-3 rounded-3xl border border-white/8 bg-white/5 px-4 py-4">
-            <div className="flex items-center gap-3 text-slate-100">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-900">
+          <div className="flex min-w-0 flex-col gap-3 rounded-3xl border border-white/8 bg-white/5 px-4 py-4">
+            <div className="flex min-w-0 items-center gap-3 text-slate-100">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-900">
                 <Grid className="h-5 w-5 text-sky-300" />
               </div>
               <div>
-                <p className="text-sm uppercase tracking-[0.28em] text-slate-400">StockSense</p>
-                <p className="text-sm font-semibold text-white">Sample-data demo</p>
+                <p className="truncate text-sm uppercase tracking-[0.18em] text-slate-400">StockSense</p>
+                <p className="truncate text-sm font-semibold text-white">Sample-data demo</p>
               </div>
             </div>
-            <button disabled title="Demo control — not connected yet" className="rounded-2xl border border-white/10 bg-slate-900 px-3 py-2 text-xs font-semibold text-sky-300">Demo</button>
+            <button disabled title="Demo control — not connected yet" className="self-start rounded-2xl border border-white/10 bg-slate-900 px-3 py-2 text-xs font-semibold text-sky-300">Demo</button>
           </div>
           <div className="space-y-2 text-sm text-slate-400">
             {navItems.map((item) => (
@@ -114,7 +114,7 @@ export function DashboardPreview() {
           </div>
         </aside>
 
-        <main className="space-y-6 rounded-[1.75rem] border border-white/10 bg-slate-950/75 p-5 shadow-2xl shadow-slate-950/10 md:p-6">
+        <main className="min-w-0 space-y-6 rounded-[1.75rem] border border-white/10 bg-slate-950/75 p-4 shadow-2xl shadow-slate-950/10 sm:p-5 md:p-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-sm uppercase tracking-[0.28em] text-slate-400">Welcome Back</p>
@@ -126,19 +126,19 @@ export function DashboardPreview() {
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
             {marketCards.map((market) => (
-              <div key={market.label} className="rounded-3xl border border-white/10 bg-white/5 p-4 shadow-sm backdrop-blur-xl">
+              <div key={market.label} className="min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-4 shadow-sm backdrop-blur-xl">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm font-medium text-slate-300">{market.label}</p>
-                  <span className="rounded-2xl bg-slate-900 px-3 py-1 text-xs uppercase tracking-[0.18em] text-slate-400">Sample</span>
+                  <p className="min-w-0 truncate text-sm font-medium text-slate-300">{market.label}</p>
+                  <span className="shrink-0 rounded-2xl bg-slate-900 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-slate-400">Sample</span>
                 </div>
-                <div className="mt-5 flex items-end justify-between gap-4">
-                  <div>
-                    <p className="text-2xl font-semibold text-white">{market.value}</p>
+                <div className="mt-5 space-y-3">
+                  <div className="min-w-0">
+                    <p className="break-words text-2xl font-semibold text-white">{market.value}</p>
                     <p className="mt-1 text-sm text-sky-300">{market.change}</p>
                   </div>
-                  <div className="h-10 w-24">
+                  <div className="h-10 w-full min-w-0">
                     <Sparkline values={market.spark} />
                   </div>
                 </div>
@@ -146,7 +146,7 @@ export function DashboardPreview() {
             ))}
           </div>
 
-          <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
+          <div className="grid min-w-0 gap-6 2xl:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.8fr)]">
             <div className="rounded-[1.75rem] border border-white/10 bg-slate-950/80 p-5 shadow-xl shadow-slate-950/20">
               <div className="mb-5 flex items-center justify-between gap-4">
                 <div>
@@ -222,15 +222,15 @@ export function DashboardPreview() {
               </div>
               <button disabled title="Demo control — not connected yet" className="rounded-3xl border border-white/10 bg-slate-900 px-4 py-2 text-sm text-slate-300 transition hover:bg-slate-800">Export</button>
             </div>
-            <div className="space-y-3 overflow-hidden rounded-3xl bg-slate-900/70 text-sm text-slate-300">
-              <div className="grid grid-cols-[1fr_1fr_1fr_0.9fr] gap-4 border-b border-white/10 px-4 py-3 text-slate-400">
+            <div className="overflow-x-auto rounded-3xl bg-slate-900/70 text-sm text-slate-300">
+              <div className="grid min-w-[560px] grid-cols-[1fr_1fr_1fr_0.9fr] gap-4 border-b border-white/10 px-4 py-3 text-slate-400">
                 <span>Symbol</span>
                 <span>Signal</span>
                 <span>Confidence</span>
                 <span>Status</span>
               </div>
               {positions.map((position) => (
-                <div key={position.symbol} className="grid grid-cols-[1fr_1fr_1fr_0.9fr] gap-4 px-4 py-4 transition hover:bg-white/5">
+                <div key={position.symbol} className="grid min-w-[560px] grid-cols-[1fr_1fr_1fr_0.9fr] gap-4 px-4 py-4 transition hover:bg-white/5">
                   <span className="font-semibold text-white">{position.symbol}</span>
                   <span>{position.signal}</span>
                   <span>{position.confidence}</span>
@@ -241,7 +241,7 @@ export function DashboardPreview() {
           </div>
         </main>
 
-        <div className="rounded-[1.75rem] border border-white/10 bg-slate-950/80 p-5 shadow-xl shadow-slate-950/20">
+        <div className="min-w-0 rounded-[1.75rem] border border-white/10 bg-slate-950/80 p-5 shadow-xl shadow-slate-950/20 lg:col-span-2 2xl:col-span-1">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm uppercase tracking-[0.26em] text-slate-400">Snapshot</p>

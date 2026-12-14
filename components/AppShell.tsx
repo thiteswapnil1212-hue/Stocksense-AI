@@ -2,9 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart3, LayoutGrid, TerminalSquare, UserCircle2 } from 'lucide-react';
+import { BarChart3, LayoutGrid, TerminalSquare } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { CommandBar } from './CommandBar';
 
 const navItems = [
   { label: 'Dashboard', href: '/', icon: LayoutGrid },
@@ -16,56 +15,64 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-[#e5e2e1]">
-      <header className="sticky top-0 z-50 border-b border-[#262626] bg-[#0e0e0e]/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#2b2b2b] bg-[#171717] text-[#4edea3]">
-              <TerminalSquare className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.25em] text-[#4edea3]">StockSense AI</p>
-              <p className="text-xs text-[#9aa0a6]">Demo market workspace</p>
-            </div>
-          </div>
+    <div className="min-h-screen bg-[#0b0c0a] text-[#ece8df]">
+      <header className="sticky top-0 z-50 border-b border-[#262a22] bg-[#0b0c0a]/95 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-stretch justify-between px-4 sm:px-6 lg:px-10">
+          <Link href="/" className="flex items-center gap-3 pr-6" aria-label="StockSense home">
+            <span className="flex h-7 w-7 items-center justify-center bg-[#e8b34b] font-mono text-[13px] font-bold text-[#17130a]">
+              S
+            </span>
+            <span className="leading-none">
+              <span className="block text-[15px] font-semibold tracking-[-0.02em] text-[#f2eee3]">
+                StockSense
+              </span>
+              <span className="mt-1 block font-mono text-[9px] uppercase tracking-[0.22em] text-[#8b8f83]">
+                Market terminal
+              </span>
+            </span>
+          </Link>
 
-          <nav className="hidden items-center gap-8 md:flex">
+          <nav className="hidden items-stretch md:flex" aria-label="Primary">
             {navItems.map((item) => {
-              const Icon = item.icon;
               const active = pathname === item.href;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-2 text-sm font-medium uppercase tracking-[0.2em] transition ${
-                    active ? 'text-[#4edea3]' : 'text-[#7b7f83] hover:text-[#e5e2e1]'
+                  className={`relative flex items-center px-5 text-[13px] font-medium transition-colors ${
+                    active ? 'text-[#f2eee3]' : 'text-[#8b8f83] hover:text-[#d8d2c4]'
                   }`}
                 >
-                  <Icon className="h-4 w-4" />
                   {item.label}
+                  <span
+                    className={`absolute inset-x-5 bottom-0 h-px ${
+                      active ? 'bg-[#e8b34b]' : 'bg-transparent'
+                    }`}
+                  />
                 </Link>
               );
             })}
           </nav>
 
-          <div className="flex items-center gap-3">
-            <button type="button" disabled title="Accounts are not connected yet" className="cursor-not-allowed rounded-full border border-[#2b2b2b] p-2 text-[#adadad] opacity-60" aria-label="Account profile unavailable">
-              <UserCircle2 className="h-4 w-4" />
-            </button>
+          <div className="hidden items-center gap-2 pl-6 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8b8f83] sm:flex">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#e8b34b]" />
+            Demo workspace
           </div>
         </div>
       </header>
 
-      <div className="border-b border-amber-400/20 bg-amber-400/10 px-4 py-2 text-center text-xs text-amber-100 sm:px-6">
-        Demo workspace: dashboard, portfolio, and workspace values are sample
-        data. Stock search on the Portfolio page uses live market data.
+      <div className="border-b border-[#1d201a] bg-[#0e100d]">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-[#777c6e] sm:px-6 sm:text-[10px] lg:px-10">
+          <span>Sample account data</span>
+          <span className="text-right">
+            Live search <span className="text-[#e8b34b]">Portfolio</span>
+          </span>
+        </div>
       </div>
 
-      <main className="pb-40 md:pb-32">{children}</main>
+      <main className="pb-24 md:pb-0">{children}</main>
 
-      <CommandBar label="Demo" placeholder="AI copilot is not connected yet" />
-
-      <nav className="fixed bottom-0 left-0 z-40 flex w-full items-center justify-around border-t border-[#262626] bg-[#0e0e0e]/95 px-4 py-3 md:hidden">
+      <nav className="fixed bottom-0 left-0 z-40 grid w-full grid-cols-3 border-t border-[#262a22] bg-[#0b0c0a]/95 backdrop-blur-md md:hidden">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
@@ -73,10 +80,17 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center gap-1 rounded-full px-3 py-2 text-[11px] uppercase tracking-[0.2em] ${active ? 'text-[#4edea3]' : 'text-[#7b7f83]'}`}
+              className={`relative flex flex-col items-center gap-1 px-3 py-3 text-[11px] font-medium ${
+                active ? 'text-[#f2eee3]' : 'text-[#777c6e]'
+              }`}
             >
               <Icon className="h-4 w-4" />
               <span>{item.label}</span>
+              <span
+                className={`absolute inset-x-8 top-0 h-px ${
+                  active ? 'bg-[#e8b34b]' : 'bg-transparent'
+                }`}
+              />
             </Link>
           );
         })}

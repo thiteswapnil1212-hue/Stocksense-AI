@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import dynamic from 'next/dynamic';
+import { isSupabaseConfigured } from '../lib/supabase/client';
 
 const MarketScene3D = dynamic(
   () => import('./MarketScene3D').then((module) => module.MarketScene3D),
@@ -19,12 +20,19 @@ interface AuthCardProps {
   children: ReactNode;
 }
 
-const accessFacts = [
-  { label: 'Credentials collected', value: 'None' },
-  { label: 'Session created', value: 'None' },
-  { label: 'Live data', value: 'Portfolio lookup' },
-  { label: 'Account data', value: 'Sample only' },
-];
+const accessFacts = isSupabaseConfigured
+  ? [
+      { label: 'Authentication', value: 'Supabase' },
+      { label: 'Session', value: 'Real account' },
+      { label: 'Live data', value: 'Portfolio lookup' },
+      { label: 'Account data', value: 'RLS protected' },
+    ]
+  : [
+      { label: 'Credentials collected', value: 'None' },
+      { label: 'Session created', value: 'None' },
+      { label: 'Live data', value: 'Portfolio lookup' },
+      { label: 'Trade Check', value: 'Local demo' },
+    ];
 
 export function AuthCard({
   modeLabel,
@@ -54,14 +62,14 @@ export function AuthCard({
           </Link>
           <span className="hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8aa391] sm:flex">
             <span className="h-1.5 w-1.5 rounded-full bg-[#1ad96b]" />
-            Demo workspace
+            {isSupabaseConfigured ? 'Account workspace' : 'Setup required'}
           </span>
         </div>
       </header>
 
       <div className="border-b border-[#0e2015] bg-[#07140b]">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-[#718474] sm:px-6 sm:text-[10px] lg:px-10">
-          <span>Accounts not connected</span>
+          <span>{isSupabaseConfigured ? 'Accounts connected' : 'Accounts setup required'}</span>
           <span className="text-right">
             Live search <span className="text-[#1ad96b]">Portfolio</span>
           </span>
@@ -73,7 +81,7 @@ export function AuthCard({
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <p className="terminal-label">{modeLabel}</p>
             <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#1ad96b]">
-              Demo access
+              {isSupabaseConfigured ? 'Account access' : 'Local demo available'}
             </span>
           </div>
           <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.045em] text-[#f4fbf0] sm:text-6xl">

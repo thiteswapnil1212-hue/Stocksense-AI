@@ -310,7 +310,7 @@ export function StockSearchPanel() {
                     type="button"
                     onClick={() => {
                       setSelectedSymbol(symbol);
-                      setQuery(symbol);
+                      setQuery(`${symbol} - Quick lookup`);
                       setSuggestions([]);
                       setSelectedIndex(-1);
                     }}
@@ -640,7 +640,7 @@ export function StockSearchPanel() {
                         href={item.link}
                         target="_blank"
                         rel="noreferrer"
-                        className="block rounded-3xl border border-[#262a22] bg-slate-950/55 p-4 transition hover:border-sky-400/30 hover:bg-slate-950/80"
+                        className="block border border-[#262a22] bg-[#0e100d] p-4 transition-colors hover:border-[#e8b34b]/50 hover:bg-[#12150f]"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <p className="min-w-0 break-words font-semibold text-[#f2eee3]">

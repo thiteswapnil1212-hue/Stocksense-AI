@@ -40,7 +40,7 @@ export function WorkspaceScreen() {
           <div>
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#8f9397]">Sessions</h2>
-              <button className="rounded-full border border-[#2b2b2b] p-1.5 text-[#8f9397] transition hover:text-white" aria-label="Create new session">
+              <button disabled title="Demo control — not connected yet" className="rounded-full border border-[#2b2b2b] p-1.5 text-[#8f9397] transition hover:text-white" aria-label="Create new session">
                 <Sparkles className="h-4 w-4" />
               </button>
             </div>
@@ -54,12 +54,12 @@ export function WorkspaceScreen() {
           <div className="mt-auto rounded-[16px] border border-[#2b2b2b] bg-[#171a1e] p-4">
             <div className="mb-2 flex items-center gap-2 text-[#4edea3]">
               <BrainCircuit className="h-4 w-4" />
-              <span className="text-sm font-semibold">Neural Mesh Status</span>
+              <span className="text-sm font-semibold">Demo session status</span>
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-[#2b2b2b]">
               <div className="h-full w-[80%] bg-[#4edea3]" />
             </div>
-            <p className="mt-2 text-xs leading-6 text-[#8f9397]">Optimal throughput via 12.4k nodes</p>
+            <p className="mt-2 text-xs leading-6 text-[#8f9397]">Static sample session — no live model is running</p>
           </div>
         </aside>
 
@@ -73,11 +73,11 @@ export function WorkspaceScreen() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <button className="flex items-center gap-2 rounded-full border border-[#2b2b2b] px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8f9397] transition hover:text-white" type="button">
+              <button disabled title="Demo control — not connected yet" className="flex items-center gap-2 rounded-full border border-[#2b2b2b] px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8f9397] transition hover:text-white" type="button">
                 <Share2 className="h-4 w-4" />
                 Export
               </button>
-              <button className="flex items-center gap-2 rounded-full bg-[#4edea3] px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#003824] transition hover:brightness-110" type="button">
+              <button disabled title="Demo control — not connected yet" className="flex items-center gap-2 rounded-full bg-[#4edea3] px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#003824] transition hover:brightness-110" type="button">
                 <RefreshCw className="h-4 w-4" />
                 Re-calculate
               </button>
@@ -97,12 +97,12 @@ export function WorkspaceScreen() {
                 <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#00f0ff]/15 text-[#00f0ff]">
                   <BrainCircuit className="h-4 w-4" />
                 </div>
-                <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#4edea3]">StockSense Agent // ALPHA-7</span>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#4edea3]">Sample StockSense response</span>
               </div>
 
               <div className="glass-surface rounded-[20px] p-5 sm:p-6">
                 <p className="text-base leading-8 text-[#e5e2e1]">
-                  Analysis complete. I have processed order flow, RSI divergence, and call-put ratios for both entities. NVDA maintains dominant institutional accumulation, whereas AMD is exhibiting early-stage exhaustion patterns on the 4H timeframe.
+                  Sample analysis only. This static response did not process live order flow, RSI divergence, or call-put ratios. NVDA maintains dominant institutional accumulation, whereas AMD is exhibiting early-stage exhaustion patterns on the 4H timeframe.
                 </p>
 
                 <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -153,11 +153,11 @@ export function WorkspaceScreen() {
                 <div className="mt-6 flex flex-wrap gap-6 border-t border-[#2b2b2b] pt-4 text-sm text-[#e5e2e1]">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-[#4edea3]" />
-                    <span>Alpha Signal Verified</span>
+                    <span>Sample signal</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <History className="h-4 w-4 text-[#8f9397]" />
-                    <span>Training Data Oct-24</span>
+                    <span>Static demo data</span>
                   </div>
                 </div>
               </div>
@@ -174,8 +174,8 @@ export function WorkspaceScreen() {
           <div className="border-t border-[#262626] bg-[#121417]/90 p-4 sm:p-5">
             <div className="glow-green flex items-center gap-3 rounded-[16px] border border-[#2b2b2b] bg-[#171a1e] px-4 py-3 transition focus-within:border-[#4edea3]">
               <span className="text-sm font-semibold uppercase tracking-[0.2em] text-[#4edea3]">STOCK_SENSE_CLI &gt;</span>
-              <input className="flex-1 bg-transparent text-sm text-[#e5e2e1] outline-none placeholder:text-[#7b7f83]" placeholder="Enter command or research query..." aria-label="Workspace command" />
-              <button className="rounded-full border border-[#2b2b2b] p-2 text-[#8f9397] transition hover:text-white" aria-label="Send command">
+              <input disabled className="flex-1 bg-transparent text-sm text-[#e5e2e1] outline-none placeholder:text-[#7b7f83]" placeholder="Workspace AI is not connected yet" aria-label="Workspace command" />
+              <button disabled title="Demo control — not connected yet" className="rounded-full border border-[#2b2b2b] p-2 text-[#8f9397] transition hover:text-white" aria-label="Send command">
                 <Send className="h-4 w-4" />
               </button>
             </div>
@@ -197,7 +197,7 @@ export function WorkspaceScreen() {
             <div className="flex min-h-[140px] items-center justify-center rounded-[16px] border border-[#2b2b2b] bg-[#171a1e]">
               <div className="text-center">
                 <p className="text-3xl font-semibold text-white">1.2 PFlops</p>
-                <p className="mt-2 text-[11px] uppercase tracking-[0.25em] text-[#4edea3]">Real-time inference</p>
+                <p className="mt-2 text-[11px] uppercase tracking-[0.25em] text-[#4edea3]">Demo metric</p>
               </div>
             </div>
           </div>
@@ -205,9 +205,9 @@ export function WorkspaceScreen() {
           <div className="mt-auto rounded-[16px] border border-[#2b2b2b] bg-[#171a1e] p-4">
             <div className="mb-2 flex items-center gap-2 text-[#4edea3]">
               <Lock className="h-4 w-4" />
-              <span className="text-[11px] font-semibold uppercase tracking-[0.25em]">Secure Execution Environment</span>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.25em]">Demo workspace</span>
             </div>
-            <p className="text-xs leading-6 text-[#8f9397]">Terminal ID: 8X-992-ALPHA. All analysis is locally cached and encrypted.</p>
+            <p className="text-xs leading-6 text-[#8f9397]">No live analysis, local encryption, or secure execution environment is connected.</p>
           </div>
         </aside>
       </div>

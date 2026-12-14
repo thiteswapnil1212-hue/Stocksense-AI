@@ -74,26 +74,25 @@ export function PortfolioTerminalScreen() {
             </div>
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.25em] text-[#4edea3]">StockSense AI</p>
-              <p className="text-xs text-[#9aa0a6]">Institutional portfolio terminal</p>
+              <p className="text-xs text-[#9aa0a6]">Sample portfolio terminal</p>
             </div>
           </div>
 
           <nav className="hidden items-center gap-8 md:flex">
             {navItems.map((item, index) => (
-              <a
+              <span
                 key={item}
-                href="#"
                 className={`text-sm font-medium uppercase tracking-[0.2em] transition ${
                   index === 0 ? 'text-[#4edea3]' : 'text-[#7b7f83] hover:text-[#e5e2e1]'
                 }`}
               >
                 {item}
-              </a>
+              </span>
             ))}
           </nav>
 
           <div className="flex items-center gap-3">
-            <button className="rounded-full border border-[#2b2b2b] p-2 text-[#adadad] transition hover:bg-[#171717] hover:text-white" aria-label="Account profile">
+            <button disabled title="Demo control — not connected yet" className="rounded-full border border-[#2b2b2b] p-2 text-[#adadad] transition hover:bg-[#171717] hover:text-white" aria-label="Account profile">
               <UserCircle2 className="h-4 w-4" />
             </button>
           </div>
@@ -106,7 +105,7 @@ export function PortfolioTerminalScreen() {
             <div className="absolute right-4 top-4">
               <div className="flex items-center gap-2 rounded-full border border-[#2b2b2b] bg-[#171717]/80 px-3 py-1">
                 <Circle className="h-3.5 w-3.5 fill-[#4edea3] text-[#4edea3] pulse-green" />
-                <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#4edea3]">Live Market Feed</span>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#4edea3]">Sample portfolio data</span>
               </div>
             </div>
 
@@ -146,20 +145,20 @@ export function PortfolioTerminalScreen() {
                 <h2 className="text-lg font-semibold text-white">Portfolio Skew AI</h2>
               </div>
               <span className="rounded-full border border-[#00f0ff]/20 bg-[#00f0ff]/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#00f0ff]">
-                Real-time advisory
+                Sample advisory
               </span>
             </div>
 
             <p className="text-sm leading-7 text-[#cfcfcf]">
-              AI detects high concentration risk in{' '}
+              Sample analysis flags concentration risk in{' '}
               <span className="font-semibold text-[#4edea3]">Technology (42%)</span>. Your portfolio skews toward high-beta growth assets. Suggested hedge: increase exposure to defensive industrials or SPY puts.
             </p>
 
             <div className="mt-auto flex flex-col gap-3 sm:flex-row">
-              <button type="button" className="flex-1 rounded-full border border-[#00f0ff]/50 px-4 py-2 text-sm font-semibold uppercase tracking-[0.2em] text-[#00f0ff] transition hover:bg-[#00f0ff]/10 active:scale-95">
-                Execute hedge
+              <button disabled title="Demo control — not connected yet" type="button" className="flex-1 rounded-full border border-[#00f0ff]/50 px-4 py-2 text-sm font-semibold uppercase tracking-[0.2em] text-[#00f0ff] transition hover:bg-[#00f0ff]/10 active:scale-95">
+                Hedge unavailable
               </button>
-              <button type="button" className="rounded-full border border-[#2b2b2b] px-4 py-2 text-sm font-semibold uppercase tracking-[0.2em] text-[#8f9397] transition hover:text-white active:scale-95">
+              <button disabled title="Demo control — not connected yet" type="button" className="rounded-full border border-[#2b2b2b] px-4 py-2 text-sm font-semibold uppercase tracking-[0.2em] text-[#8f9397] transition hover:text-white active:scale-95">
                 Dismiss
               </button>
             </div>
@@ -238,10 +237,10 @@ export function PortfolioTerminalScreen() {
               <h3 className="text-lg font-semibold text-white">Asset Holdings</h3>
             </div>
             <div className="flex items-center gap-2">
-              <button type="button" className="rounded-full border border-[#2b2b2b] p-2 text-[#8f9397] transition hover:bg-[#171717] hover:text-white" aria-label="Filter holdings">
+              <button disabled title="Demo control — not connected yet" type="button" className="rounded-full border border-[#2b2b2b] p-2 text-[#8f9397] transition hover:bg-[#171717] hover:text-white" aria-label="Filter holdings">
                 <SlidersHorizontal className="h-4 w-4" />
               </button>
-              <button type="button" className="rounded-full border border-[#2b2b2b] p-2 text-[#8f9397] transition hover:bg-[#171717] hover:text-white" aria-label="Download holdings">
+              <button disabled title="Demo control — not connected yet" type="button" className="rounded-full border border-[#2b2b2b] p-2 text-[#8f9397] transition hover:bg-[#171717] hover:text-white" aria-label="Download holdings">
                 <Download className="h-4 w-4" />
               </button>
             </div>
@@ -285,7 +284,7 @@ export function PortfolioTerminalScreen() {
                     </td>
                     <td className="px-6 py-4 text-white">{holding.marketValue}</td>
                     <td className="px-6 py-4 text-right">
-                      <button type="button" className="text-sm font-semibold uppercase tracking-[0.2em] text-[#8f9397] transition hover:text-[#00f0ff]">
+                      <button disabled title="Demo control — not connected yet" type="button" className="text-sm font-semibold uppercase tracking-[0.2em] text-[#8f9397] transition hover:text-[#00f0ff]">
                         Trade
                       </button>
                     </td>
@@ -304,18 +303,18 @@ export function PortfolioTerminalScreen() {
       <div className="fixed bottom-6 left-1/2 z-50 flex w-[min(92vw,720px)] -translate-x-1/2 items-center gap-3 rounded-full border border-[#00f0ff]/20 bg-[#0e0e0e]/90 px-4 py-3 shadow-2xl shadow-black/40 backdrop-blur-xl">
         <div className="flex items-center gap-2 rounded-full border border-[#2b2b2b] bg-[#171717] px-3 py-2">
           <Sparkles className="h-4 w-4 text-[#00f0ff]" />
-          <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#8f9397]">Terminal AI</span>
+          <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#8f9397]">Demo AI</span>
         </div>
-        <input
+        <input disabled
           className="flex-1 bg-transparent text-sm text-[#f3f0ee] outline-none placeholder:text-[#7b7f83]"
-          placeholder="Ask AI to rebalance or analyze exposure..."
-          aria-label="Ask AI to rebalance or analyze exposure"
+          placeholder="Portfolio AI is not connected yet"
+          aria-label="Portfolio AI unavailable"
         />
         <div className="flex items-center gap-2">
-          <button type="button" className="rounded-full border border-[#2b2b2b] p-2 text-[#8f9397] transition hover:text-white" aria-label="Voice input">
+          <button disabled title="Demo control — not connected yet" type="button" className="rounded-full border border-[#2b2b2b] p-2 text-[#8f9397] transition hover:text-white" aria-label="Voice input">
             <Mic className="h-4 w-4" />
           </button>
-          <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#00f0ff] text-[#00363a] transition hover:brightness-110 active:scale-95">
+          <button disabled title="Demo control — not connected yet" type="button" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#00f0ff] text-[#00363a] transition hover:brightness-110 active:scale-95">
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>
@@ -328,7 +327,7 @@ export function PortfolioTerminalScreen() {
           { icon: PieChart, label: 'Assets' },
           { icon: BarChart3, label: 'Stats' },
         ].map(({ icon: Icon, label, active }) => (
-          <button
+          <button disabled title="Demo control — not connected yet"
             key={label}
             type="button"
             className={`flex flex-col items-center gap-1 rounded-full px-3 py-2 text-[11px] uppercase tracking-[0.2em] ${active ? 'text-[#4edea3]' : 'text-[#7b7f83]'}`}

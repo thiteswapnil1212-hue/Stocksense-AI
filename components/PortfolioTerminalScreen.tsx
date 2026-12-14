@@ -2,20 +2,13 @@
 
 import {
   AlertTriangle,
-  ArrowRight,
   BarChart3,
   Circle,
   Download,
   SlidersHorizontal,
-  LayoutGrid,
-  Mic,
-  PieChart,
-  Search,
   ShieldCheck,
   Sparkles,
-  TerminalSquare,
   TrendingUp,
-  UserCircle2,
 } from 'lucide-react';
 import { StockSearchPanel } from './StockSearchPanel';
 
@@ -65,41 +58,9 @@ const riskBuckets = [
 
 export function PortfolioTerminalScreen() {
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-[#e5e2e1]">
-      <header className="sticky top-0 z-50 border-b border-[#262626] bg-[#0e0e0e]/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#2b2b2b] bg-[#171717] text-[#4edea3]">
-              <TerminalSquare className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.25em] text-[#4edea3]">StockSense AI</p>
-              <p className="text-xs text-[#9aa0a6]">Sample portfolio terminal</p>
-            </div>
-          </div>
+    <div className="bg-[#0a0a0a] text-[#e5e2e1]">
 
-          <nav className="hidden items-center gap-8 md:flex">
-            {navItems.map((item, index) => (
-              <span
-                key={item}
-                className={`text-sm font-medium uppercase tracking-[0.2em] transition ${
-                  index === 0 ? 'text-[#4edea3]' : 'text-[#7b7f83] hover:text-[#e5e2e1]'
-                }`}
-              >
-                {item}
-              </span>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-3">
-            <button disabled title="Demo control — not connected yet" className="rounded-full border border-[#2b2b2b] p-2 text-[#adadad] transition hover:bg-[#171717] hover:text-white" aria-label="Account profile">
-              <UserCircle2 className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto mb-24 max-w-7xl px-4 pb-8 pt-6 sm:px-6 lg:px-8 lg:pt-8">
+      <main className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 lg:px-8 lg:pt-8">
         <section className="mb-6 grid gap-6 lg:grid-cols-12">
           <div className="glass-surface relative flex min-h-[240px] flex-col justify-between overflow-hidden rounded-[20px] p-6 lg:col-span-7">
             <div className="absolute right-4 top-4">
@@ -181,8 +142,8 @@ export function PortfolioTerminalScreen() {
               </div>
             </div>
 
-            <div className="h-64 rounded-[16px] border border-[#2b2b2b] bg-[#121212]/70 p-3">
-              <svg className="h-full w-full" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-label="Portfolio performance chart">
+            <div className="rounded-[16px] border border-[#2b2b2b] bg-[#121212]/70 p-3">
+              <svg className="h-56 w-full" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-label="Portfolio performance chart">
                 <defs>
                   <linearGradient id="portfolio-fill" x1="0%" y1="0%" x2="0%" y2="100%">
                     <stop offset="0%" stopColor="#00f0ff" stopOpacity="0.35" />
@@ -295,48 +256,11 @@ export function PortfolioTerminalScreen() {
           </div>
         </section>
 
-        <section className="mt-6 rounded-[20px] border border-[#262626] bg-[#111111]/80 p-4 sm:p-6">
+        <section className="mt-6 min-w-0 rounded-[20px] border border-[#262626] bg-[#111111]/80 p-3 sm:p-6">
           <StockSearchPanel />
         </section>
       </main>
 
-      <div className="fixed bottom-6 left-1/2 z-50 flex w-[min(92vw,720px)] -translate-x-1/2 items-center gap-3 rounded-full border border-[#00f0ff]/20 bg-[#0e0e0e]/90 px-4 py-3 shadow-2xl shadow-black/40 backdrop-blur-xl">
-        <div className="flex items-center gap-2 rounded-full border border-[#2b2b2b] bg-[#171717] px-3 py-2">
-          <Sparkles className="h-4 w-4 text-[#00f0ff]" />
-          <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#8f9397]">Demo AI</span>
-        </div>
-        <input disabled
-          className="flex-1 bg-transparent text-sm text-[#f3f0ee] outline-none placeholder:text-[#7b7f83]"
-          placeholder="Portfolio AI is not connected yet"
-          aria-label="Portfolio AI unavailable"
-        />
-        <div className="flex items-center gap-2">
-          <button disabled title="Demo control — not connected yet" type="button" className="rounded-full border border-[#2b2b2b] p-2 text-[#8f9397] transition hover:text-white" aria-label="Voice input">
-            <Mic className="h-4 w-4" />
-          </button>
-          <button disabled title="Demo control — not connected yet" type="button" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#00f0ff] text-[#00363a] transition hover:brightness-110 active:scale-95">
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
-
-      <nav className="fixed bottom-0 left-0 z-40 flex w-full items-center justify-around border-t border-[#262626] bg-[#0e0e0e]/95 px-4 py-3 md:hidden">
-        {[
-          { icon: LayoutGrid, label: 'Home', active: true },
-          { icon: Search, label: 'Search' },
-          { icon: PieChart, label: 'Assets' },
-          { icon: BarChart3, label: 'Stats' },
-        ].map(({ icon: Icon, label, active }) => (
-          <button disabled title="Demo control — not connected yet"
-            key={label}
-            type="button"
-            className={`flex flex-col items-center gap-1 rounded-full px-3 py-2 text-[11px] uppercase tracking-[0.2em] ${active ? 'text-[#4edea3]' : 'text-[#7b7f83]'}`}
-          >
-            <Icon className="h-4 w-4" />
-            <span>{label}</span>
-          </button>
-        ))}
-      </nav>
     </div>
   );
 }

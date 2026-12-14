@@ -44,6 +44,7 @@ export interface StockAnalysisResponse {
   generatedAt: string;
   horizon: string;
   focus: string | null;
+  disclaimer: string;
 }
 
 export interface StockNewsItem {

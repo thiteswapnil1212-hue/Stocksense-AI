@@ -17,14 +17,14 @@ export function Loader({ size = 'md', className }: LoaderProps) {
   return (
     <div
   className={clsx(
-    'loader-track relative overflow-hidden rounded-full bg-gradient-to-r from-slate-800 via-slate-700 to-slate-800 ring-1 ring-white/10 shadow-[0_0_25px_rgba(56,189,248,0.15)]',
+    'loader-track relative overflow-hidden bg-[#122619] shadow-[0_0_25px_rgba(26,217,107,0.18)]',
     sizeMap[size],
     className
   )}
   role="status"
   aria-label="Loading"
 >
-  <div className="loader-sweep absolute inset-y-0 w-1/3 rounded-full bg-gradient-to-r from-sky-400 via-cyan-300 to-sky-500 shadow-[0_0_25px_rgba(56,189,248,.8)]" />
+  <div className="loader-sweep absolute inset-y-0 w-1/3 bg-gradient-to-r from-[#1ad96b] via-[#edf5e8] to-[#ff4d47] shadow-[0_0_25px_rgba(26,217,107,.65)]" />
 </div>
   );
 }
@@ -39,12 +39,12 @@ export function LoadingState({ label = 'Loading', className }: LoadingStateProps
     <div className={clsx('flex flex-col items-center justify-center gap-5 py-16', className)}>
       <Loader size="lg" />
       <div className="text-center space-y-2">
-  <p className="text-xs font-semibold uppercase tracking-[0.35em] text-sky-300 animate-pulse">
+  <p className="font-mono text-xs font-semibold uppercase tracking-[0.35em] text-[#1ad96b] animate-pulse">
     {label}
   </p>
 
-  <p className="text-sm text-slate-400">
-    Fetching AI market intelligence...
+  <p className="text-sm text-[#8aa391]">
+    Opening the market terminal…
   </p>
 </div>
     </div>
@@ -55,7 +55,7 @@ function Shimmer({ className }: { className?: string }) {
   return (
     <div
       className={clsx(
-        "skeleton-shimmer rounded-xl bg-gradient-to-r from-slate-800 via-slate-700 to-slate-800 animate-pulse",
+        "skeleton-shimmer bg-gradient-to-r from-[#0e2015] via-[#17301f] to-[#0e2015] animate-pulse",
         className
       )}
     />
@@ -81,7 +81,7 @@ export function StockDataSkeleton() {
     <div className="space-y-8" aria-hidden="true">
       <div className="grid gap-4 sm:grid-cols-3">
         {Array.from({ length: 3 }).map((_, index) => (
-          <div key={index} className="h-[360px] rounded-[2rem] border border-white/10 bg-slate-950/85 backdrop-blur-xl p-5 shadow-xl">
+          <div key={index} className="h-[360px] border border-[#17301f] bg-[#07140b] p-5 shadow-xl">
             <Shimmer className="h-3 w-14" />
             <Shimmer className="h-8 w-28" />
             <Shimmer className="h-3 w-16" />
@@ -91,14 +91,14 @@ export function StockDataSkeleton() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         {Array.from({ length: 3 }).map((_, index) => (
-          <div key={index} className="space-y-3 rounded-3xl border border-white/10 bg-slate-950/60 p-5">
+          <div key={index} className="space-y-3 border border-[#17301f] bg-[#07140b] p-5">
             <Shimmer className="h-3 w-20" />
             <Shimmer className="h-4 w-full max-w-[140px]" />
           </div>
         ))}
       </div>
 
-      <div className="h-[360px] rounded-[2rem] border border-white/10 bg-slate-950/85 p-5">
+      <div className="h-[360px] border border-[#17301f] bg-[#07140b] p-5">
         <div className="flex h-full flex-col justify-end gap-3">
           <div className="mt-auto flex items-end justify-between gap-2 px-2">
             {Array.from({ length: 12 }).map((_, index) => (
@@ -116,7 +116,7 @@ export function NewsListSkeleton() {
   return (
     <div className="space-y-4" aria-hidden="true">
       {Array.from({ length: 4 }).map((_, index) => (
-        <div key={index} className="space-y-3 rounded-3xl border border-white/10 bg-slate-950/55 p-4">
+        <div key={index} className="space-y-3 border border-[#17301f] bg-[#07140b] p-4">
           <div className="flex items-start justify-between gap-3">
             <Shimmer className="h-4 w-3/4 max-w-md" />
             <Shimmer className="h-3 w-16 shrink-0" />
@@ -133,7 +133,7 @@ export function SnapshotSkeleton() {
   return (
     <div className="grid gap-4 sm:grid-cols-2" aria-hidden="true">
       {Array.from({ length: 4 }).map((_, index) => (
-        <div key={index} className="space-y-3 rounded-3xl border border-white/10 bg-slate-950/60 p-5">
+        <div key={index} className="space-y-3 border border-[#17301f] bg-[#07140b] p-5">
           <Shimmer className="h-3 w-24" />
           <Shimmer className="h-6 w-20" />
         </div>

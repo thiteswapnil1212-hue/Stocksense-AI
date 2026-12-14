@@ -8,6 +8,7 @@ import {
   Command,
   LayoutGrid,
   Search,
+  ShieldCheck,
   TerminalSquare,
   X,
 } from 'lucide-react';
@@ -15,12 +16,14 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 const navItems = [
   { label: 'Dashboard', href: '/', icon: LayoutGrid },
+  { label: 'Trade Check', href: '/trade-check', icon: ShieldCheck },
   { label: 'Portfolio', href: '/portfolio', icon: BarChart3 },
   { label: 'Workspace', href: '/workspace', icon: TerminalSquare },
 ];
 
 const commandActions = [
   { label: 'Dashboard', detail: 'Sample market overview', href: '/', kind: 'Page' },
+  { label: 'Trade Check', detail: 'Pre-trade guardrail and Risk Desk', href: '/trade-check', kind: 'Guardrail' },
   { label: 'Portfolio', detail: 'Live company lookup', href: '/portfolio', kind: 'Page' },
   { label: 'Workspace', detail: 'Sample research session', href: '/workspace', kind: 'Page' },
   { label: 'AAPL', detail: 'Apple Inc. · live lookup', href: '/portfolio?symbol=AAPL', kind: 'Symbol' },
@@ -28,7 +31,7 @@ const commandActions = [
   { label: 'MSFT', detail: 'Microsoft Corporation · live lookup', href: '/portfolio?symbol=MSFT', kind: 'Symbol' },
   { label: 'RELIANCE.NS', detail: 'Reliance Industries · live lookup', href: '/portfolio?symbol=RELIANCE.NS', kind: 'Symbol' },
   { label: 'TSLA', detail: 'Tesla Inc. · live lookup', href: '/portfolio?symbol=TSLA', kind: 'Symbol' },
-  { label: 'Sign in status', detail: 'Demo access information', href: '/signin', kind: 'Access' },
+  { label: 'Sign in', detail: 'Account access', href: '/signin', kind: 'Access' },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -127,7 +130,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
             <span className="hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8aa391] xl:flex">
               <span className="h-1.5 w-1.5 rounded-full bg-[#1ad96b]" />
-              Demo
+              Guardrail
             </span>
           </div>
         </div>
@@ -149,7 +152,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <nav className="fixed bottom-0 left-0 z-40 grid w-full grid-cols-3 border-t border-[#17301f] bg-[#041009]/95 backdrop-blur-xl md:hidden">
+      <nav className="fixed bottom-0 left-0 z-40 grid w-full grid-cols-4 border-t border-[#17301f] bg-[#041009]/95 backdrop-blur-xl md:hidden">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;

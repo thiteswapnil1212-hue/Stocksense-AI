@@ -14,7 +14,7 @@ export default function SignInPage() {
 
       <div className="relative z-10 flex min-h-screen items-center justify-center px-4 py-10 sm:px-6">
         <motion.section
-          initial={{ opacity: 0, y: 20 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: 'easeOut' }}
           className="w-full max-w-md rounded-2xl border border-white/[0.09] bg-black/40 p-6 text-center shadow-2xl shadow-black/40 backdrop-blur-2xl sm:p-8"

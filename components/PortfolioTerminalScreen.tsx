@@ -40,41 +40,41 @@ const riskBuckets = [
 ];
 
 const accountStats = [
-  { label: 'Daily P&L', value: '+$301,522.18', tone: 'text-[#9bc53d]' },
-  { label: 'Buying power', value: '$3,104,229.00', tone: 'text-[#ece8df]' },
-  { label: 'Margin requirement', value: '12.5%', tone: 'text-[#ece8df]' },
-  { label: 'Sharpe ratio', value: '2.84', tone: 'text-[#ece8df]' },
+  { label: 'Daily P&L', value: '+$301,522.18', tone: 'text-[#1ad96b]' },
+  { label: 'Buying power', value: '$3,104,229.00', tone: 'text-[#edf5e8]' },
+  { label: 'Margin requirement', value: '12.5%', tone: 'text-[#edf5e8]' },
+  { label: 'Sharpe ratio', value: '2.84', tone: 'text-[#edf5e8]' },
 ];
 
 export function PortfolioTerminalScreen() {
   return (
-    <div className="bg-[#0b0c0a] text-[#ece8df]">
+    <div className="bg-[#041009] text-[#edf5e8]">
       <main className="mx-auto max-w-[1440px] px-4 pb-16 pt-8 sm:px-6 lg:px-10 lg:pt-12">
-        <section className="grid gap-8 border-b border-[#262a22] pb-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-end">
+        <section className="grid gap-8 border-b border-[#17301f] pb-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-end">
           <div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <p className="terminal-label">Portfolio</p>
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#e8b34b]">
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#1ad96b]">
                 Sample account
               </span>
             </div>
-            <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.045em] text-[#f2eee3] sm:text-6xl">
+            <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.045em] text-[#f4fbf0] sm:text-6xl">
               Research first.
-              <span className="block text-[#777c6e]">Noise later.</span>
+              <span className="block text-[#718474]">Noise later.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-[15px] leading-7 text-[#a9a698]">
+            <p className="mt-5 max-w-xl text-[15px] leading-7 text-[#a8b8aa]">
               Live company data sits at the top. The account below is sample
               data until brokerage and user accounts are connected.
             </p>
           </div>
 
-          <div className="border-l border-[#262a22] pl-5 sm:pl-7">
+          <div className="border-l border-[#17301f] pl-5 sm:pl-7">
             <p className="terminal-label">Net liquidation value</p>
             <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-2">
-              <p className="terminal-number text-4xl font-medium text-[#f2eee3] sm:text-5xl">
+              <p className="terminal-number text-4xl font-medium text-[#f4fbf0] sm:text-5xl">
                 $12,842,904.52
               </p>
-              <span className="inline-flex items-center gap-1 font-mono text-sm text-[#9bc53d]">
+              <span className="inline-flex items-center gap-1 font-mono text-sm text-[#1ad96b]">
                 <ArrowUpRight className="h-4 w-4" />
                 2.41%
               </span>
@@ -92,25 +92,25 @@ export function PortfolioTerminalScreen() {
           </div>
         </section>
 
-        <section className="border-b border-[#262a22] py-10">
+        <section className="border-b border-[#17301f] py-10">
           <StockSearchPanel />
         </section>
 
-        <section className="grid border-b border-[#262a22] lg:grid-cols-[minmax(0,1fr)_360px]">
+        <section className="grid border-b border-[#17301f] lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="py-10 lg:pr-10">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="terminal-label">Sample performance</p>
-                <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f2eee3]">
+                <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f4fbf0]">
                   Portfolio vs S&amp;P 500
                 </h2>
               </div>
-              <div className="flex gap-5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#83887a]">
+              <div className="flex gap-5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#8aa391]">
                 <span className="flex items-center gap-2">
-                  <span className="h-px w-5 bg-[#e8b34b]" /> Portfolio
+                  <span className="h-px w-5 bg-[#1ad96b]" /> Portfolio
                 </span>
                 <span className="flex items-center gap-2">
-                  <span className="h-px w-5 bg-[#62675b]" /> S&amp;P 500
+                  <span className="h-px w-5 bg-[#5d6f61]" /> S&amp;P 500
                 </span>
               </div>
             </div>
@@ -122,23 +122,23 @@ export function PortfolioTerminalScreen() {
               aria-label="Sample portfolio performance chart"
             >
               {[40, 90, 140, 190].map((y) => (
-                <line key={y} x1="0" x2="1000" y1={y} y2={y} stroke="#20241d" strokeWidth="1" />
+                <line key={y} x1="0" x2="1000" y1={y} y2={y} stroke="#122619" strokeWidth="1" />
               ))}
               <path
                 d="M0 190 L100 178 L200 198 L300 150 L400 160 L500 112 L600 124 L700 72 L800 84 L900 42 L1000 52"
                 fill="none"
-                stroke="#e8b34b"
+                stroke="#1ad96b"
                 strokeWidth="2.5"
               />
               <path
                 d="M0 202 L100 194 L200 198 L300 178 L400 184 L500 156 L600 162 L700 136 L800 142 L900 122 L1000 126"
                 fill="none"
-                stroke="#62675b"
+                stroke="#5d6f61"
                 strokeDasharray="5 6"
                 strokeWidth="1.5"
               />
             </svg>
-            <div className="flex justify-between border-t border-[#20241d] pt-3 font-mono text-[10px] uppercase tracking-[0.16em] text-[#62675b]">
+            <div className="flex justify-between border-t border-[#122619] pt-3 font-mono text-[10px] uppercase tracking-[0.16em] text-[#5d6f61]">
               <span>Jan</span>
               <span>Mar</span>
               <span>May</span>
@@ -148,24 +148,24 @@ export function PortfolioTerminalScreen() {
             </div>
           </div>
 
-          <aside className="border-t border-[#262a22] py-10 lg:border-l lg:border-t-0 lg:pl-10">
+          <aside className="border-t border-[#17301f] py-10 lg:border-l lg:border-t-0 lg:pl-10">
             <p className="terminal-label">Sample risk exposure</p>
             <div className="mt-6 space-y-6">
               {riskBuckets.map((bucket) => (
                 <div key={bucket.label}>
                   <div className="flex items-baseline justify-between gap-4">
-                    <span className="text-sm text-[#d8d2c4]">{bucket.label}</span>
-                    <span className="terminal-number text-sm text-[#ece8df]">
+                    <span className="text-sm text-[#dce8dc]">{bucket.label}</span>
+                    <span className="terminal-number text-sm text-[#edf5e8]">
                       {bucket.value}
                     </span>
                   </div>
-                  <div className="mt-2 h-px bg-[#262a22]">
-                    <div className="h-px bg-[#e8b34b]" style={{ width: bucket.width }} />
+                  <div className="mt-2 h-px bg-[#17301f]">
+                    <div className="h-px bg-[#1ad96b]" style={{ width: bucket.width }} />
                   </div>
                 </div>
               ))}
             </div>
-            <p className="mt-8 border-l-2 border-[#e8b34b] pl-4 text-sm leading-6 text-[#a9a698]">
+            <p className="mt-8 border-l-2 border-[#1ad96b] pl-4 text-sm leading-6 text-[#a8b8aa]">
               Sample note: technology concentration is 42%. This is static
               demo analysis, not a recommendation.
             </p>
@@ -176,11 +176,11 @@ export function PortfolioTerminalScreen() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="terminal-label">Sample holdings</p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f2eee3]">
+              <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f4fbf0]">
                 Positions
               </h2>
             </div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#62675b]">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#5d6f61]">
               Trading not connected
             </p>
           </div>
@@ -188,7 +188,7 @@ export function PortfolioTerminalScreen() {
           <div className="mt-6 overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead>
-                <tr className="border-y border-[#262a22] font-mono text-[10px] uppercase tracking-[0.16em] text-[#777c6e]">
+                <tr className="border-y border-[#17301f] font-mono text-[10px] uppercase tracking-[0.16em] text-[#718474]">
                   <th className="py-3 pr-6 font-medium">Company</th>
                   <th className="px-6 py-3 font-medium">Price</th>
                   <th className="px-6 py-3 font-medium">Day</th>
@@ -198,17 +198,17 @@ export function PortfolioTerminalScreen() {
               </thead>
               <tbody>
                 {holdings.map((holding) => (
-                  <tr key={holding.symbol} className="border-b border-[#1d201a] transition-colors hover:bg-[#10120e]">
+                  <tr key={holding.symbol} className="border-b border-[#0e2015] transition-colors hover:bg-[#07140b]">
                     <td className="py-5 pr-6">
-                      <span className="font-mono text-sm font-semibold text-[#f2eee3]">
+                      <span className="font-mono text-sm font-semibold text-[#f4fbf0]">
                         {holding.symbol}
                       </span>
-                      <span className="ml-3 text-[#83887a]">{holding.name}</span>
+                      <span className="ml-3 text-[#8aa391]">{holding.name}</span>
                     </td>
-                    <td className="terminal-number px-6 py-5 text-[#ece8df]">
+                    <td className="terminal-number px-6 py-5 text-[#edf5e8]">
                       {holding.price}
                     </td>
-                    <td className={`px-6 py-5 font-mono ${holding.positive ? 'text-[#9bc53d]' : 'text-[#d97757]'}`}>
+                    <td className={`px-6 py-5 font-mono ${holding.positive ? 'text-[#1ad96b]' : 'text-[#ff4d47]'}`}>
                       <span className="inline-flex items-center gap-1">
                         {holding.positive ? (
                           <ArrowUpRight className="h-3.5 w-3.5" />
@@ -218,10 +218,10 @@ export function PortfolioTerminalScreen() {
                         {holding.change}
                       </span>
                     </td>
-                    <td className="terminal-number px-6 py-5 text-[#b8b3a6]">
+                    <td className="terminal-number px-6 py-5 text-[#b7c6b8]">
                       {holding.weight}
                     </td>
-                    <td className="terminal-number py-5 pl-6 text-right text-[#ece8df]">
+                    <td className="terminal-number py-5 pl-6 text-right text-[#edf5e8]">
                       {holding.marketValue}
                     </td>
                   </tr>

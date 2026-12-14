@@ -1,37 +1,27 @@
 import Link from 'next/link';
-import { ArrowRight, ShieldAlert } from 'lucide-react';
 import { AuthCard } from '../../components/AuthCard';
+import { AuthForm } from '../../components/AuthForm';
+import { isSupabaseConfigured } from '../../lib/supabase/client';
 
 export default function SignUpPage() {
   return (
     <AuthCard
       modeLabel="Sign up"
-      headline="Accounts"
-      headlineMuted="come later."
-      intro="A real account needs real authentication, secure storage and a personal portfolio behind it. None of that is connected yet, so StockSense does not fake the form."
-      title="Accounts are not available yet"
-      subtitle="No account, password or personal portfolio is created from this page. Explore the demo first; live company lookup is already available in Portfolio."
+      headline="Build your"
+      headlineMuted="risk memory."
+      intro="Create an account to save your risk rules, checked plans, overrides and agent audit trail separately from every other trader."
+      title={isSupabaseConfigured ? 'Create your account' : 'Authentication setup required'}
+      subtitle={
+        isSupabaseConfigured
+          ? 'After sign-up, set your risk profile and check your first plan.'
+          : 'Supabase is not configured in this environment. No account or password is collected until real authentication is connected.'
+      }
     >
-      <div className="flex gap-3 border-l-2 border-[#1ad96b] bg-[#0a1f11] p-4 text-sm leading-6 text-[#dce8dc]">
-        <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#1ad96b]" />
-        <p>
-          Sign-up stays disabled until real authentication and user data
-          storage are connected.
-        </p>
-      </div>
-
-      <Link
-        href="/"
-        className="mt-6 flex w-full items-center justify-center gap-2 bg-[#1ad96b] px-6 py-3.5 text-sm font-semibold text-[#03130a] transition-colors hover:bg-[#4be584]"
-      >
-        Continue to demo
-        <ArrowRight className="h-4 w-4" />
-      </Link>
-
+      <AuthForm mode="signup" />
       <p className="mt-5 text-center text-sm text-[#8aa391]">
-        Already exploring the demo?{' '}
+        Already have an account?{' '}
         <Link href="/signin" className="text-[#1ad96b] transition-colors hover:text-[#4be584]">
-          View sign-in status
+          Sign in
         </Link>
       </p>
     </AuthCard>

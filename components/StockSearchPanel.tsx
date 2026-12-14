@@ -34,8 +34,8 @@ const formatPercent = (value?: number) => {
 
 const formatDividendYield = (value?: number) => {
   if (value == null) return 'N/A';
-  const pct = value < 1 ? value * 100 : value;
-  return `${pct.toFixed(2)}%`;
+  // The API returns dividend yield as a decimal fraction (0.0032 = 0.32%).
+  return `${(value * 100).toFixed(2)}%`;
 };
 
 const priceTrendColor = (value?: number) => {
@@ -234,10 +234,10 @@ export function StockSearchPanel() {
   );
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-      <div className="grid gap-10 lg:grid-cols-[1.3fr_0.95fr]">
-        <div className="space-y-6">
-          <div className="glass-card p-6 md:p-8">
+    <section className="mx-auto w-full max-w-7xl px-0 py-4 sm:py-6">
+      <div className="grid min-w-0 gap-8 2xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.75fr)]">
+        <div className="min-w-0 space-y-6">
+          <div className="glass-card relative z-30 p-5 sm:p-6 md:p-8">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-sm uppercase tracking-[0.28em] text-slate-400">
@@ -274,7 +274,7 @@ export function StockSearchPanel() {
 
               {suggestions.length > 0 && (
                 <div
-                  className="glass-card absolute left-0 right-0 z-50 mt-2 max-h-80 overflow-hidden overflow-y-auto rounded-3xl border border-slate-700 bg-slate-950/90 shadow-2xl shadow-slate-950/30"
+                  className="absolute left-0 right-0 z-[100] mt-2 max-h-80 overflow-y-auto rounded-3xl border border-slate-700 bg-slate-950 shadow-2xl shadow-slate-950/60"
                 >
                   {suggestions.map((item, index) => (
                     <button
@@ -307,7 +307,7 @@ export function StockSearchPanel() {
                 <div className="mt-3 flex items-center gap-3 px-1">
                   <Loader size="sm" />
 
-                  <span className="text-xs uppercase tracking-[0.24em] text-slate-500">
+                  <span className="shrink-0 text-right text-[10px] uppercase tracking-[0.16em] text-slate-500">
                     Searching symbols
                   </span>
                 </div>
@@ -325,15 +325,15 @@ export function StockSearchPanel() {
             </div>
           ) : null}
 
-          <div className="grid gap-6 xl:grid-cols-[0.7fr_0.3fr]">
-            <div className="glass-card p-6 sm:p-8">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative z-0 grid min-w-0 gap-6 2xl:grid-cols-[minmax(0,1fr)_340px]">
+            <div className="glass-card min-w-0 p-5 sm:p-6 md:p-8">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div>
                   <p className="text-sm uppercase tracking-[0.28em] text-slate-400">
                     Selected company
                   </p>
 
-                  <h3 className="mt-3 text-2xl font-semibold text-white">
+                  <h3 className="mt-3 break-words text-2xl font-semibold text-white">
                     {quote?.longName ||
                       quote?.shortName ||
                       'Search a symbol to start'}
@@ -344,7 +344,7 @@ export function StockSearchPanel() {
                   </p>
                 </div>
 
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs uppercase tracking-[0.24em] text-slate-300">
+                <div className="inline-flex max-w-full shrink-0 items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-[11px] uppercase tracking-[0.16em] text-slate-300">
                   <CalendarDays className="h-4 w-4 text-slate-300" />
                   Market data updated dynamically
                 </div>
@@ -355,13 +355,13 @@ export function StockSearchPanel() {
                   <StockDataSkeleton />
                 ) : quote ? (
                   <div className="space-y-8">
-                    <div className="grid gap-4 sm:grid-cols-3">
-                      <div className="rounded-3xl border border-white/10 bg-slate-950/60 p-5">
+                    <div className="grid min-w-0 gap-4 md:grid-cols-3">
+                      <div className="min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-slate-950/60 p-5">
                         <p className="text-sm uppercase tracking-[0.24em] text-slate-400">
                           Price
                         </p>
 
-                        <p className="mt-3 text-3xl font-semibold text-white">
+                        <p className="mt-3 break-words text-2xl font-semibold text-white xl:text-3xl">
                           {quote.regularMarketPrice?.toLocaleString('en-US', {
                             style: 'currency',
                             currency: quote.currency ?? 'USD',
@@ -377,12 +377,12 @@ export function StockSearchPanel() {
                         </p>
                       </div>
 
-                      <div className="rounded-3xl border border-white/10 bg-slate-950/60 p-5">
+                      <div className="min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-slate-950/60 p-5">
                         <p className="text-sm uppercase tracking-[0.24em] text-slate-400">
                           Market cap
                         </p>
 
-                        <p className="mt-3 text-xl font-semibold text-white">
+                        <p className="mt-3 break-words text-xl font-semibold text-white">
                           {formatMarketCap(quote.marketCap)}
                         </p>
 
@@ -391,12 +391,12 @@ export function StockSearchPanel() {
                         </p>
                       </div>
 
-                      <div className="rounded-3xl border border-white/10 bg-slate-950/60 p-5">
+                      <div className="min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-slate-950/60 p-5">
                         <p className="text-sm uppercase tracking-[0.24em] text-slate-400">
                           Valuation
                         </p>
 
-                        <p className="mt-3 text-xl font-semibold text-white">
+                        <p className="mt-3 break-words text-xl font-semibold text-white">
                           {quote.trailingPE?.toFixed(2) ?? 'N/A'}
                         </p>
 
@@ -406,34 +406,34 @@ export function StockSearchPanel() {
                       </div>
                     </div>
 
-                    <div className="grid gap-4 sm:grid-cols-3">
-                      <div className="rounded-3xl border border-white/10 bg-slate-950/60 p-5">
+                    <div className="grid min-w-0 gap-4 md:grid-cols-3">
+                      <div className="min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-slate-950/60 p-5">
                         <p className="text-sm uppercase tracking-[0.24em] text-slate-400">
                           Day range
                         </p>
 
-                        <p className="mt-3 text-sm text-white">
+                        <p className="mt-3 break-words text-sm leading-6 text-white">
                           {quote.dayLow ?? 'N/A'} - {quote.dayHigh ?? 'N/A'}
                         </p>
                       </div>
 
-                      <div className="rounded-3xl border border-white/10 bg-slate-950/60 p-5">
+                      <div className="min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-slate-950/60 p-5">
                         <p className="text-sm uppercase tracking-[0.24em] text-slate-400">
                           52w range
                         </p>
 
-                        <p className="mt-3 text-sm text-white">
+                        <p className="mt-3 break-words text-sm leading-6 text-white">
                           {quote.fiftyTwoWeekLow ?? 'N/A'} -{' '}
                           {quote.fiftyTwoWeekHigh ?? 'N/A'}
                         </p>
                       </div>
 
-                      <div className="rounded-3xl border border-white/10 bg-slate-950/60 p-5">
+                      <div className="min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-slate-950/60 p-5">
                         <p className="text-sm uppercase tracking-[0.24em] text-slate-400">
                           Volume
                         </p>
 
-                        <p className="mt-3 text-sm text-white">
+                        <p className="mt-3 break-words text-sm leading-6 text-white">
                           {quote.regularMarketVolume?.toLocaleString() ?? 'N/A'}
                         </p>
                       </div>
@@ -549,19 +549,19 @@ export function StockSearchPanel() {
                   </p>
                 </div>
 
-                <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                <div className="mt-6 grid min-w-0 gap-4 min-[460px]:grid-cols-2">
                   {loading ? (
-                    <div className="col-span-2">
+                    <div className="min-[460px]:col-span-2">
                       <SnapshotSkeleton />
                     </div>
                   ) : (
                     <>
-                      <div className="rounded-3xl border border-white/10 bg-slate-950/60 p-5">
+                      <div className="min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-slate-950/60 p-5">
                         <p className="text-sm text-slate-400">
                           Previous close
                         </p>
 
-                        <p className="mt-2 text-lg font-semibold text-white">
+                        <p className="mt-2 break-words text-base font-semibold leading-6 text-white sm:text-lg">
                           {quote?.previousClose?.toLocaleString('en-US', {
                             style: 'currency',
                             currency: quote?.currency ?? 'USD',
@@ -569,28 +569,28 @@ export function StockSearchPanel() {
                         </p>
                       </div>
 
-                      <div className="rounded-3xl border border-white/10 bg-slate-950/60 p-5">
+                      <div className="min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-slate-950/60 p-5">
                         <p className="text-sm text-slate-400">
                           Dividend yield
                         </p>
 
-                        <p className="mt-2 text-lg font-semibold text-white">
+                        <p className="mt-2 break-words text-base font-semibold leading-6 text-white sm:text-lg">
                           {formatDividendYield(quote?.dividendYield)}
                         </p>
                       </div>
 
-                      <div className="rounded-3xl border border-white/10 bg-slate-950/60 p-5">
+                      <div className="min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-slate-950/60 p-5">
                         <p className="text-sm text-slate-400">Sector</p>
 
-                        <p className="mt-2 text-lg font-semibold text-white">
+                        <p className="mt-2 break-words text-base font-semibold leading-6 text-white sm:text-lg">
                           {quote?.sector ?? 'N/A'}
                         </p>
                       </div>
 
-                      <div className="rounded-3xl border border-white/10 bg-slate-950/60 p-5">
+                      <div className="min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-slate-950/60 p-5">
                         <p className="text-sm text-slate-400">Industry</p>
 
-                        <p className="mt-2 text-lg font-semibold text-white">
+                        <p className="mt-2 break-words text-base font-semibold leading-6 text-white sm:text-lg">
                           {quote?.industry ?? 'N/A'}
                         </p>
                       </div>
@@ -627,11 +627,11 @@ export function StockSearchPanel() {
                         className="block rounded-3xl border border-white/10 bg-slate-950/55 p-4 transition hover:border-sky-400/30 hover:bg-slate-950/80"
                       >
                         <div className="flex items-start justify-between gap-3">
-                          <p className="font-semibold text-white">
+                          <p className="min-w-0 break-words font-semibold text-white">
                             {item.title}
                           </p>
 
-                          <span className="text-xs uppercase tracking-[0.24em] text-slate-500">
+                          <span className="shrink-0 text-right text-[10px] uppercase tracking-[0.16em] text-slate-500">
                             {item.publisher ?? item.provider ?? 'News'}
                           </span>
                         </div>
@@ -671,23 +671,23 @@ export function StockSearchPanel() {
             </div>
 
             <div className="mt-6 grid gap-4">
-              <div className="rounded-3xl border border-white/10 bg-slate-950/60 p-5">
+              <div className="min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-slate-950/60 p-5">
                 <p className="text-sm text-slate-400">Debounced search</p>
-                <p className="mt-2 text-lg font-semibold text-white">
+                <p className="mt-2 break-words text-base font-semibold leading-6 text-white sm:text-lg">
                   300ms input delay
                 </p>
               </div>
 
-              <div className="rounded-3xl border border-white/10 bg-slate-950/60 p-5">
+              <div className="min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-slate-950/60 p-5">
                 <p className="text-sm text-slate-400">Keyboard support</p>
-                <p className="mt-2 text-lg font-semibold text-white">
+                <p className="mt-2 break-words text-base font-semibold leading-6 text-white sm:text-lg">
                   Arrows + enter navigation
                 </p>
               </div>
 
-              <div className="rounded-3xl border border-white/10 bg-slate-950/60 p-5">
+              <div className="min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-slate-950/60 p-5">
                 <p className="text-sm text-slate-400">Glassmorphic UI</p>
-                <p className="mt-2 text-lg font-semibold text-white">
+                <p className="mt-2 break-words text-base font-semibold leading-6 text-white sm:text-lg">
                   Responsive, premium styling
                 </p>
               </div>

@@ -1,14 +1,23 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-react';
+import dynamic from 'next/dynamic';
+
+const MarketScene3D = dynamic(
+  () => import('./MarketScene3D').then((module) => module.MarketScene3D),
+  { ssr: false, loading: () => <div className="h-80 border border-[#17301f] bg-[#020805] sm:h-96" /> }
+);
 
 const marketCards = [
-  { label: 'NIFTY 50', value: '21,608.12', change: '+0.97%', spark: [20, 22, 19, 21, 24, 23, 25] },
-  { label: 'S&P 500', value: '5,234.88', change: '+0.46%', spark: [22, 21, 24, 26, 27, 28, 29] },
-  { label: 'NASDAQ', value: '16,112.74', change: '+1.12%', spark: [28, 27, 29, 30, 32, 33, 34] },
-  { label: 'BTC', value: '68,190', change: '+2.84%', spark: [42, 41, 43, 45, 44, 47, 50] },
+  { label: 'NIFTY 50', value: '21,608.12', change: '+0.97%', positive: true, spark: [20, 22, 19, 21, 24, 23, 25], series: [42, 45, 43, 48, 52, 50, 56, 61, 59, 66, 70, 74] },
+  { label: 'S&P 500', value: '5,234.88', change: '+0.46%', positive: true, spark: [22, 21, 24, 26, 27, 28, 29], series: [48, 47, 50, 53, 52, 56, 58, 57, 61, 64, 63, 67] },
+  { label: 'NASDAQ', value: '16,112.74', change: '+1.12%', positive: true, spark: [28, 27, 29, 30, 32, 33, 34], series: [38, 42, 40, 47, 52, 50, 58, 63, 61, 70, 76, 82] },
+  { label: 'BTC', value: '68,190', change: '-1.24%', positive: false, spark: [50, 47, 48, 44, 45, 42, 40], series: [78, 74, 76, 70, 72, 66, 68, 62, 64, 58, 56, 52] },
 ];
+
+const ranges = ['1D', '1W', '1M', '1Y'] as const;
 
 const panelMetrics = [
   { label: 'Sample stance', value: 'Strong buy' },
@@ -30,7 +39,7 @@ const allocation = [
   { label: 'Cash', value: '18%', width: '18%' },
 ];
 
-function Sparkline({ values }: { values: number[] }) {
+function Sparkline({ values, positive }: { values: number[]; positive: boolean }) {
   const max = Math.max(...values);
   const min = Math.min(...values);
   const points = values
@@ -50,7 +59,7 @@ function Sparkline({ values }: { values: number[] }) {
     >
       <polyline
         fill="none"
-        stroke="#e8b34b"
+        stroke={positive ? '#1ad96b' : '#ff4d47'}
         strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -60,81 +69,77 @@ function Sparkline({ values }: { values: number[] }) {
   );
 }
 
-function TradingChart() {
+function TradingChart({ values, positive }: { values: number[]; positive: boolean }) {
+  const max = Math.max(...values);
+  const min = Math.min(...values);
+  const points = values.map((value, index) => {
+    const x = (index / (values.length - 1)) * 1000;
+    const y = 282 - ((value - min) / (max - min || 1)) * 224;
+    return [x, y] as const;
+  });
+  const line = points.map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+  const color = positive ? '#1ad96b' : '#ff4d47';
   return (
-    <svg
-      viewBox="0 0 1000 320"
-      preserveAspectRatio="none"
-      className="h-72 w-full"
-      aria-label="Sample intraday market trend chart"
-    >
+    <svg viewBox="0 0 1000 320" preserveAspectRatio="none" className="h-72 w-full" aria-label="Sample market trend chart">
       {[48, 112, 176, 240, 304].map((y) => (
-        <line key={y} x1="0" x2="1000" y1={y} y2={y} stroke="#20241d" strokeWidth="1" />
+        <line key={y} x1="0" x2="1000" y1={y} y2={y} stroke="#122619" strokeWidth="1" />
       ))}
       {[125, 250, 375, 500, 625, 750, 875].map((x) => (
-        <line key={x} x1={x} x2={x} y1="0" y2="320" stroke="#171a15" strokeWidth="1" />
+        <line key={x} x1={x} x2={x} y1="0" y2="320" stroke="#0e2015" strokeWidth="1" />
       ))}
-      <path
-        d="M0 238 C110 206 175 176 255 190 C335 204 380 132 470 148 C560 164 620 116 720 102 C820 88 910 72 1000 62 L1000 320 L0 320 Z"
-        fill="#e8b34b"
-        opacity="0.07"
-      />
-      <path
-        d="M0 238 C110 206 175 176 255 190 C335 204 380 132 470 148 C560 164 620 116 720 102 C820 88 910 72 1000 62"
-        fill="none"
-        stroke="#e8b34b"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M0 258 C130 244 230 230 340 218 C470 204 570 188 700 172 C820 158 920 148 1000 140"
-        fill="none"
-        stroke="#62675b"
-        strokeDasharray="5 7"
-        strokeWidth="1.5"
-      />
-      <circle cx="470" cy="148" r="4" fill="#0b0c0a" stroke="#e8b34b" strokeWidth="2" />
-      <circle cx="1000" cy="62" r="4" fill="#e8b34b" />
+      <path d={`${line} L1000 320 L0 320 Z`} fill={color} opacity="0.08" />
+      <path d={line} fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      {points.map(([x, y], index) => (
+        <circle key={index} cx={x} cy={y} r={index === points.length - 1 ? 5 : 3} fill="#041009" stroke={color} strokeWidth="2" />
+      ))}
     </svg>
   );
 }
 
 export function DashboardPreview() {
+  const [selectedLabel, setSelectedLabel] = useState('NIFTY 50');
+  const [range, setRange] = useState<(typeof ranges)[number]>('1D');
+  const selectedMarket = marketCards.find((market) => market.label === selectedLabel) ?? marketCards[0];
+  const chartValues = useMemo(() => {
+    const count = range === '1D' ? 6 : range === '1W' ? 8 : range === '1M' ? 10 : 12;
+    return selectedMarket.series.slice(-count);
+  }, [range, selectedMarket]);
+
   return (
-    <div className="bg-[#0b0c0a] text-[#ece8df]">
+    <div className="bg-[#041009] text-[#edf5e8]">
       <main className="mx-auto max-w-[1440px] px-4 pb-16 pt-8 sm:px-6 lg:px-10 lg:pt-12">
-        <section className="grid gap-8 border-b border-[#262a22] pb-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-end">
+        <section className="grid gap-8 border-b border-[#17301f] pb-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-end">
           <div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <p className="terminal-label">Dashboard</p>
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#e8b34b]">
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#1ad96b]">
                 Sample market overview
               </span>
             </div>
-            <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.045em] text-[#f2eee3] sm:text-6xl">
+            <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.045em] text-[#f4fbf0] sm:text-6xl">
               The market,
-              <span className="block text-[#777c6e]">stripped down.</span>
+              <span className="block text-[#718474]">stripped down.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-[15px] leading-7 text-[#a9a698]">
+            <p className="mt-5 max-w-xl text-[15px] leading-7 text-[#a8b8aa]">
               This overview is a static sample. For live company price,
               valuation, range and headlines, use the lookup in Portfolio.
             </p>
             <Link
               href="/portfolio"
-              className="mt-6 inline-flex items-center gap-2 border border-[#343a2e] px-4 py-2.5 text-sm font-medium text-[#f2eee3] transition-colors hover:border-[#e8b34b] hover:text-[#e8b34b]"
+              className="mt-6 inline-flex items-center gap-2 border border-[#245233] px-4 py-2.5 text-sm font-medium text-[#f4fbf0] transition-colors hover:border-[#1ad96b] hover:text-[#1ad96b]"
             >
               Open live company lookup
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
-          <div className="border-l border-[#262a22] pl-5 sm:pl-7">
+          <div className="border-l border-[#17301f] pl-5 sm:pl-7">
             <p className="terminal-label">Sample account value</p>
             <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-2">
-              <p className="terminal-number text-4xl font-medium text-[#f2eee3] sm:text-5xl">
+              <p className="terminal-number text-4xl font-medium text-[#f4fbf0] sm:text-5xl">
                 $1,486,200
               </p>
-              <span className="inline-flex items-center gap-1 font-mono text-sm text-[#9bc53d]">
+              <span className="inline-flex items-center gap-1 font-mono text-sm text-[#1ad96b]">
                 <ArrowUpRight className="h-4 w-4" />
                 2.6%
               </span>
@@ -142,89 +147,104 @@ export function DashboardPreview() {
             <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5">
               <div>
                 <dt className="terminal-label">Daily P/L</dt>
-                <dd className="terminal-number mt-1.5 text-sm text-[#9bc53d]">+$16,400</dd>
+                <dd className="terminal-number mt-1.5 text-sm text-[#1ad96b]">+$16,400</dd>
               </div>
               <div>
                 <dt className="terminal-label">Exposure</dt>
-                <dd className="terminal-number mt-1.5 text-sm text-[#ece8df]">64% equities</dd>
+                <dd className="terminal-number mt-1.5 text-sm text-[#edf5e8]">64% equities</dd>
               </div>
               <div>
                 <dt className="terminal-label">Data source</dt>
-                <dd className="mt-1.5 text-sm text-[#ece8df]">Static sample</dd>
+                <dd className="mt-1.5 text-sm text-[#edf5e8]">Static sample</dd>
               </div>
               <div>
                 <dt className="terminal-label">Live route</dt>
-                <dd className="mt-1.5 text-sm text-[#e8b34b]">Portfolio lookup</dd>
+                <dd className="mt-1.5 text-sm text-[#1ad96b]">Portfolio lookup</dd>
               </div>
             </dl>
           </div>
         </section>
 
-        <section className="border-b border-[#262a22] py-10">
+        <section className="border-b border-[#17301f] py-10">
+          <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-center">
+            <div>
+              <p className="terminal-label text-[#1ad96b]">Advanced visual system</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.035em] text-[#f4fbf0]">Green tape. Red risk. Real depth.</h2>
+              <p className="mt-4 text-sm leading-6 text-[#a8b8aa]">A real-time 3D candlestick sculpture reacts to your pointer. It is the visual signature, not a data claim.</p>
+              <div className="mt-5 flex gap-5 font-mono text-[10px] uppercase tracking-[0.16em]">
+                <span className="text-[#1ad96b]">● Opportunity</span>
+                <span className="text-[#ff4d47]">● Risk</span>
+              </div>
+            </div>
+            <MarketScene3D />
+          </div>
+        </section>
+
+        <section className="border-b border-[#17301f] py-10">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="terminal-label">Sample index tape</p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f2eee3]">
+              <p className="terminal-label">Sample index tape · select one</p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f4fbf0]">
                 Markets at a glance
               </h2>
             </div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#62675b]">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#5d6f61]">
               Not a live feed
             </p>
           </div>
 
-          <div className="mt-7 grid border border-[#262a22] sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-7 grid border border-[#17301f] sm:grid-cols-2 xl:grid-cols-4">
             {marketCards.map((market, index) => (
-              <article
+              <button
+                type="button"
+                onClick={() => setSelectedLabel(market.label)}
+                aria-pressed={selectedLabel === market.label}
                 key={market.label}
-                className={`min-w-0 bg-[#0e100d] p-5 ${
-                  index > 0 ? 'border-t border-[#262a22] sm:border-t-0' : ''
-                } ${index % 2 === 1 ? 'sm:border-l sm:border-[#262a22]' : ''} ${
-                  index > 1 ? 'sm:border-t sm:border-[#262a22] xl:border-t-0' : ''
-                } ${index > 0 ? 'xl:border-l xl:border-[#262a22]' : ''}`}
+                className={`min-w-0 p-5 text-left transition-colors hover:bg-[#0a1f11] ${selectedLabel === market.label ? 'bg-[#0a1f11] shadow-[inset_0_2px_0_#1ad96b]' : 'bg-[#07140b]'} ${
+                  index > 0 ? 'border-t border-[#17301f] sm:border-t-0' : ''
+                } ${index % 2 === 1 ? 'sm:border-l sm:border-[#17301f]' : ''} ${
+                  index > 1 ? 'sm:border-t sm:border-[#17301f] xl:border-t-0' : ''
+                } ${index > 0 ? 'xl:border-l xl:border-[#17301f]' : ''}`}
               >
                 <div className="flex items-center justify-between gap-3">
                   <p className="terminal-label">{market.label}</p>
-                  <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#62675b]">
+                  <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#5d6f61]">
                     Sample
                   </span>
                 </div>
-                <p className="terminal-number mt-5 whitespace-nowrap text-3xl font-medium text-[#f2eee3]">
+                <p className="terminal-number mt-5 whitespace-nowrap text-3xl font-medium text-[#f4fbf0]">
                   {market.value}
                 </p>
-                <p className="mt-2 inline-flex items-center gap-1 font-mono text-sm text-[#9bc53d]">
-                  <ArrowUpRight className="h-3.5 w-3.5" />
+                <p className={`mt-2 inline-flex items-center gap-1 font-mono text-sm ${market.positive ? 'text-[#1ad96b]' : 'text-[#ff4d47]'}`}>
+                  {market.positive ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowDownRight className="h-3.5 w-3.5" />}
                   {market.change}
                 </p>
-                <div className="mt-5 border-t border-[#20241d] pt-3">
-                  <Sparkline values={market.spark} />
+                <div className="mt-5 border-t border-[#122619] pt-3">
+                  <Sparkline values={market.spark} positive={market.positive} />
                 </div>
-              </article>
+              </button>
             ))}
           </div>
         </section>
 
-        <section className="grid border-b border-[#262a22] lg:grid-cols-[minmax(0,1fr)_360px]">
+        <section className="grid border-b border-[#17301f] lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="py-10 lg:pr-10">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="terminal-label">Sample intraday trend</p>
-                <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f2eee3]">
-                  Illustrative flow
+                <p className="terminal-label">Sample trend · {selectedMarket.label} · {range}</p>
+                <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f4fbf0]">
+                  {selectedMarket.label} flow
                 </h2>
               </div>
-              <div className="flex gap-5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#83887a]">
-                <span className="flex items-center gap-2">
-                  <span className="h-px w-5 bg-[#e8b34b]" /> Sample index
-                </span>
-                <span className="flex items-center gap-2">
-                  <span className="h-px w-5 bg-[#62675b]" /> Baseline
-                </span>
+              <div className="flex border border-[#17301f]" role="group" aria-label="Sample chart range">
+                {ranges.map((item) => (
+                  <button key={item} type="button" onClick={() => setRange(item)} aria-pressed={range === item} className={`px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors ${range === item ? 'bg-[#1ad96b] text-[#03130a]' : 'text-[#8aa391] hover:text-[#f4fbf0]'}`}>{item}</button>
+                ))}
               </div>
             </div>
-            <div className="mt-8 border border-[#262a22] bg-[#0e100d] px-4 py-5 sm:px-6">
-              <TradingChart />
-              <div className="flex justify-between border-t border-[#20241d] pt-3 font-mono text-[10px] uppercase tracking-[0.16em] text-[#62675b]">
+            <div className="mt-8 border border-[#17301f] bg-[#07140b] px-4 py-5 sm:px-6">
+              <TradingChart values={chartValues} positive={selectedMarket.positive} />
+              <div className="flex justify-between border-t border-[#122619] pt-3 font-mono text-[10px] uppercase tracking-[0.16em] text-[#5d6f61]">
                 <span>09:15</span>
                 <span>11:00</span>
                 <span>13:00</span>
@@ -233,22 +253,22 @@ export function DashboardPreview() {
             </div>
           </div>
 
-          <aside className="border-t border-[#262a22] py-10 lg:border-l lg:border-t-0 lg:pl-10">
+          <aside className="border-t border-[#17301f] py-10 lg:border-l lg:border-t-0 lg:pl-10">
             <p className="terminal-label">Sample analysis</p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f2eee3]">
+            <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f4fbf0]">
               Signal snapshot
             </h2>
-            <dl className="mt-7 divide-y divide-[#20241d] border-y border-[#262a22]">
+            <dl className="mt-7 divide-y divide-[#122619] border-y border-[#17301f]">
               {panelMetrics.map((metric) => (
                 <div key={metric.label} className="flex items-baseline justify-between gap-5 py-4">
-                  <dt className="text-sm text-[#83887a]">{metric.label}</dt>
-                  <dd className="terminal-number text-right text-lg text-[#f2eee3]">
+                  <dt className="text-sm text-[#8aa391]">{metric.label}</dt>
+                  <dd className="terminal-number text-right text-lg text-[#f4fbf0]">
                     {metric.value}
                   </dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-7 border-l-2 border-[#e8b34b] pl-4 text-sm leading-6 text-[#a9a698]">
+            <p className="mt-7 border-l-2 border-[#1ad96b] pl-4 text-sm leading-6 text-[#a8b8aa]">
               Static demo analysis only. No live model, order flow or
               personalised recommendation is connected.
             </p>
@@ -260,11 +280,11 @@ export function DashboardPreview() {
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="terminal-label">Sample recent analysis</p>
-                <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f2eee3]">
+                <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f4fbf0]">
                   Signals and confidence
                 </h2>
               </div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#62675b]">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#5d6f61]">
                 Illustrative only
               </p>
             </div>
@@ -272,7 +292,7 @@ export function DashboardPreview() {
             <div className="mt-6 overflow-x-auto">
               <table className="w-full min-w-[640px] text-left text-sm">
                 <thead>
-                  <tr className="border-y border-[#262a22] font-mono text-[10px] uppercase tracking-[0.16em] text-[#777c6e]">
+                  <tr className="border-y border-[#17301f] font-mono text-[10px] uppercase tracking-[0.16em] text-[#718474]">
                     <th className="py-3 pr-6 font-medium">Symbol</th>
                     <th className="px-6 py-3 font-medium">Signal</th>
                     <th className="px-6 py-3 font-medium">Confidence</th>
@@ -283,16 +303,16 @@ export function DashboardPreview() {
                   {positions.map((position) => (
                     <tr
                       key={position.symbol}
-                      className="border-b border-[#1d201a] transition-colors hover:bg-[#10120e]"
+                      className="border-b border-[#0e2015] transition-colors hover:bg-[#07140b]"
                     >
-                      <td className="py-5 pr-6 font-mono font-semibold text-[#f2eee3]">
+                      <td className="py-5 pr-6 font-mono font-semibold text-[#f4fbf0]">
                         {position.symbol}
                       </td>
-                      <td className="px-6 py-5 text-[#d8d2c4]">{position.signal}</td>
-                      <td className="terminal-number px-6 py-5 text-[#b8b3a6]">
+                      <td className="px-6 py-5 text-[#dce8dc]">{position.signal}</td>
+                      <td className="terminal-number px-6 py-5 text-[#b7c6b8]">
                         {position.confidence}
                       </td>
-                      <td className="py-5 pl-6 text-right font-mono text-[#e8b34b]">
+                      <td className="py-5 pl-6 text-right font-mono text-[#1ad96b]">
                         {position.status}
                       </td>
                     </tr>
@@ -302,25 +322,25 @@ export function DashboardPreview() {
             </div>
           </div>
 
-          <aside className="border-t border-[#262a22] pt-10 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+          <aside className="border-t border-[#17301f] pt-10 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
             <p className="terminal-label">Sample allocation</p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f2eee3]">
+            <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f4fbf0]">
               Exposure
             </h2>
             <div className="mt-7 space-y-6">
               {allocation.map((item) => (
                 <div key={item.label}>
                   <div className="flex items-baseline justify-between gap-4">
-                    <span className="text-sm text-[#d8d2c4]">{item.label}</span>
-                    <span className="terminal-number text-sm text-[#ece8df]">{item.value}</span>
+                    <span className="text-sm text-[#dce8dc]">{item.label}</span>
+                    <span className="terminal-number text-sm text-[#edf5e8]">{item.value}</span>
                   </div>
-                  <div className="mt-2 h-px bg-[#262a22]">
-                    <div className="h-px bg-[#e8b34b]" style={{ width: item.width }} />
+                  <div className="mt-2 h-px bg-[#17301f]">
+                    <div className="h-px bg-[#1ad96b]" style={{ width: item.width }} />
                   </div>
                 </div>
               ))}
             </div>
-            <p className="mt-8 text-sm leading-6 text-[#83887a]">
+            <p className="mt-8 text-sm leading-6 text-[#8aa391]">
               Allocation is sample account data for product demonstration,
               not a brokerage balance.
             </p>

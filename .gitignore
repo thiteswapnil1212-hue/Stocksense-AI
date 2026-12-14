@@ -13,3 +13,4 @@ yarn-error.log*
 
 # Generated TypeScript build metadata
 *.tsbuildinfo
+.test-build/

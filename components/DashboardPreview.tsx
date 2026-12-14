@@ -99,14 +99,14 @@ export function DashboardPreview() {
               </div>
               <div>
                 <p className="text-sm uppercase tracking-[0.28em] text-slate-400">StockSense</p>
-                <p className="text-sm font-semibold text-white">Premium AI hub</p>
+                <p className="text-sm font-semibold text-white">Sample-data demo</p>
               </div>
             </div>
-            <button className="rounded-2xl border border-white/10 bg-slate-900 px-3 py-2 text-xs font-semibold text-sky-300">Live</button>
+            <button disabled title="Demo control — not connected yet" className="rounded-2xl border border-white/10 bg-slate-900 px-3 py-2 text-xs font-semibold text-sky-300">Demo</button>
           </div>
           <div className="space-y-2 text-sm text-slate-400">
             {navItems.map((item) => (
-              <button key={item} className="flex w-full items-center gap-3 rounded-3xl px-4 py-3 text-left transition hover:bg-white/5 hover:text-white">
+              <button disabled title="Demo control — not connected yet" key={item} className="flex w-full items-center gap-3 rounded-3xl px-4 py-3 text-left transition hover:bg-white/5 hover:text-white">
                 {item === 'AI Analyst' ? <Sparkles className="h-4 w-4 text-sky-300" /> : item === 'Research Reports' ? <FileText className="h-4 w-4 text-slate-300" /> : item === 'Settings' ? <Settings className="h-4 w-4 text-slate-300" /> : <TrendingUp className="h-4 w-4 text-slate-300" />}
                 <span>{item}</span>
               </button>
@@ -118,11 +118,11 @@ export function DashboardPreview() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-sm uppercase tracking-[0.28em] text-slate-400">Welcome Back</p>
-              <h3 className="mt-2 text-2xl font-semibold text-white">Here's your market intelligence dashboard.</h3>
+              <h3 className="mt-2 text-2xl font-semibold text-white">Sample market intelligence dashboard.</h3>
             </div>
             <div className="flex items-center gap-3 rounded-3xl bg-slate-900/80 px-4 py-3 text-slate-300">
               <Bell className="h-4 w-4 text-sky-300" />
-              <span>2 alerts ready for review</span>
+              <span>Demo alerts</span>
             </div>
           </div>
 
@@ -131,7 +131,7 @@ export function DashboardPreview() {
               <div key={market.label} className="rounded-3xl border border-white/10 bg-white/5 p-4 shadow-sm backdrop-blur-xl">
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-sm font-medium text-slate-300">{market.label}</p>
-                  <span className="rounded-2xl bg-slate-900 px-3 py-1 text-xs uppercase tracking-[0.18em] text-slate-400">Live</span>
+                  <span className="rounded-2xl bg-slate-900 px-3 py-1 text-xs uppercase tracking-[0.18em] text-slate-400">Sample</span>
                 </div>
                 <div className="mt-5 flex items-end justify-between gap-4">
                   <div>
@@ -150,10 +150,10 @@ export function DashboardPreview() {
             <div className="rounded-[1.75rem] border border-white/10 bg-slate-950/80 p-5 shadow-xl shadow-slate-950/20">
               <div className="mb-5 flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-sm uppercase tracking-[0.26em] text-slate-400">Intraday trend</p>
-                  <h4 className="mt-3 text-xl font-semibold text-white">Institutional flow</h4>
+                  <p className="text-sm uppercase tracking-[0.26em] text-slate-400">Sample intraday trend</p>
+                  <h4 className="mt-3 text-xl font-semibold text-white">Illustrative flow</h4>
                 </div>
-                <div className="rounded-3xl bg-slate-900 px-4 py-2 text-xs uppercase tracking-[0.18em] text-slate-400">Today</div>
+                <div className="rounded-3xl bg-slate-900 px-4 py-2 text-xs uppercase tracking-[0.18em] text-slate-400">Demo</div>
               </div>
               <div className="relative h-[320px] overflow-hidden rounded-3xl bg-slate-900/80 p-5">
                 <div className="absolute inset-0 bg-gradient-to-b from-slate-950/30 via-transparent to-transparent" />
@@ -163,7 +163,7 @@ export function DashboardPreview() {
 
             <div className="space-y-5">
               <div className="rounded-[1.75rem] border border-white/10 bg-slate-950/80 p-5 shadow-xl shadow-slate-950/20">
-                <h5 className="text-sm uppercase tracking-[0.26em] text-slate-400">AI analysis</h5>
+                <h5 className="text-sm uppercase tracking-[0.26em] text-slate-400">Sample AI analysis</h5>
                 <div className="mt-5 grid gap-4">
                   {panelMetrics.map((metric) => (
                     <div key={metric.label} className="rounded-3xl bg-white/5 p-4">
@@ -217,10 +217,10 @@ export function DashboardPreview() {
           <div className="rounded-[1.75rem] border border-white/10 bg-slate-950/80 p-5 shadow-xl shadow-slate-950/20">
             <div className="mb-5 flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm uppercase tracking-[0.26em] text-slate-400">Recent analysis</p>
-                <h4 className="mt-2 text-xl font-semibold text-white">Signals & confidence</h4>
+                <p className="text-sm uppercase tracking-[0.26em] text-slate-400">Sample recent analysis</p>
+                <h4 className="mt-2 text-xl font-semibold text-white">Illustrative signals & confidence</h4>
               </div>
-              <button className="rounded-3xl border border-white/10 bg-slate-900 px-4 py-2 text-sm text-slate-300 transition hover:bg-slate-800">Export</button>
+              <button disabled title="Demo control — not connected yet" className="rounded-3xl border border-white/10 bg-slate-900 px-4 py-2 text-sm text-slate-300 transition hover:bg-slate-800">Export</button>
             </div>
             <div className="space-y-3 overflow-hidden rounded-3xl bg-slate-900/70 text-sm text-slate-300">
               <div className="grid grid-cols-[1fr_1fr_1fr_0.9fr] gap-4 border-b border-white/10 px-4 py-3 text-slate-400">
@@ -247,7 +247,7 @@ export function DashboardPreview() {
               <p className="text-sm uppercase tracking-[0.26em] text-slate-400">Snapshot</p>
               <p className="mt-2 text-lg font-semibold text-white">Analytics at a glance</p>
             </div>
-            <button className="rounded-3xl bg-slate-900 px-3 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-sky-300">Today</button>
+            <button disabled title="Demo control — not connected yet" className="rounded-3xl bg-slate-900 px-3 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-sky-300">Today</button>
           </div>
           <div className="mt-6 space-y-4">
             <div className="rounded-3xl bg-white/5 p-4">

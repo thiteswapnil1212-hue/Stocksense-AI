@@ -34,7 +34,7 @@ function MetricRow({ label, value, positive }: { label: string; value: string; p
 
 export function WorkspaceScreen() {
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] flex-col overflow-hidden bg-[#0f1113] text-[#e5e2e1]">
+    <div className="flex min-h-[calc(100vh-8rem)] flex-col overflow-hidden bg-[#0f1113] text-[#e5e2e1]">
       <div className="flex flex-1 overflow-hidden">
         <aside className="hidden w-72 flex-col border-r border-[#262626] bg-[#121417] p-4 lg:flex">
           <div>
@@ -64,7 +64,7 @@ export function WorkspaceScreen() {
         </aside>
 
         <section className="relative flex flex-1 flex-col bg-[#0f1113]">
-          <div className="z-10 flex items-center justify-between border-b border-[#262626] bg-[#121417]/95 px-4 py-4 sm:px-6">
+          <div className="z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[#262626] bg-[#121417]/95 px-4 py-4 sm:px-6">
             <div className="flex items-center gap-3">
               <div className="h-2.5 w-2.5 rounded-full bg-[#4edea3] animate-pulse" />
               <div>
@@ -73,18 +73,18 @@ export function WorkspaceScreen() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <button disabled title="Demo control — not connected yet" className="flex items-center gap-2 rounded-full border border-[#2b2b2b] px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8f9397] transition hover:text-white" type="button">
+              <button disabled title="Demo control — not connected yet" className="flex cursor-not-allowed items-center gap-2 rounded-full border border-[#2b2b2b] px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8f9397] opacity-60" type="button">
                 <Share2 className="h-4 w-4" />
                 Export
               </button>
-              <button disabled title="Demo control — not connected yet" className="flex items-center gap-2 rounded-full bg-[#4edea3] px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#003824] transition hover:brightness-110" type="button">
+              <button disabled title="Demo control — not connected yet" className="flex cursor-not-allowed items-center gap-2 rounded-full bg-[#4edea3]/40 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#003824] opacity-60" type="button">
                 <RefreshCw className="h-4 w-4" />
                 Re-calculate
               </button>
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+          <div className="flex-1 overflow-y-auto px-4 pb-40 pt-6 sm:px-6 md:pb-32">
             <div className="ml-auto max-w-2xl">
               <div className="rounded-[16px] rounded-tr-none border border-[#2b2b2b] bg-[#171a1e] p-4">
                 <p className="text-sm leading-7 text-[#e5e2e1] italic">“Compare NVIDIA (NVDA) vs AMD technical strength and identify immediate divergence risk for the next trading window.”</p>
@@ -173,8 +173,8 @@ export function WorkspaceScreen() {
 
           <div className="border-t border-[#262626] bg-[#121417]/90 p-4 sm:p-5">
             <div className="glow-green flex items-center gap-3 rounded-[16px] border border-[#2b2b2b] bg-[#171a1e] px-4 py-3 transition focus-within:border-[#4edea3]">
-              <span className="text-sm font-semibold uppercase tracking-[0.2em] text-[#4edea3]">STOCK_SENSE_CLI &gt;</span>
-              <input disabled className="flex-1 bg-transparent text-sm text-[#e5e2e1] outline-none placeholder:text-[#7b7f83]" placeholder="Workspace AI is not connected yet" aria-label="Workspace command" />
+              <span className="hidden shrink-0 text-sm font-semibold uppercase tracking-[0.2em] text-[#4edea3] sm:inline">STOCK_SENSE_CLI &gt;</span>
+              <input disabled className="min-w-0 flex-1 cursor-not-allowed bg-transparent text-sm text-[#e5e2e1] outline-none placeholder:text-[#7b7f83]" placeholder="Workspace AI is not connected yet" aria-label="Workspace command" />
               <button disabled title="Demo control — not connected yet" className="rounded-full border border-[#2b2b2b] p-2 text-[#8f9397] transition hover:text-white" aria-label="Send command">
                 <Send className="h-4 w-4" />
               </button>

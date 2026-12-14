@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import {
   ResponsiveContainer,
   Area,
@@ -11,58 +11,13 @@ import {
   CartesianGrid,
 } from 'recharts';
 import { Search, ExternalLink, TrendingUp, Activity, CalendarDays } from 'lucide-react';
+import type {
+  SearchSuggestion,
+  StockCandle,
+  StockNewsItem,
+  StockQuote,
+} from '../lib/types';
 import { Loader, StockDataSkeleton, NewsListSkeleton, SnapshotSkeleton } from './Loader';
-
-interface SearchSuggestion {
-  symbol: string;
-  name: string;
-  exchange?: string;
-}
-
-interface StockQuote {
-  symbol: string;
-  shortName?: string;
-  longName?: string;
-  currency?: string;
-  exchangeName?: string;
-  marketState?: string;
-  regularMarketPrice?: number;
-  regularMarketChange?: number;
-  regularMarketChangePercent?: number;
-  previousClose?: number;
-  open?: number;
-  dayHigh?: number;
-  dayLow?: number;
-  fiftyTwoWeekHigh?: number;
-  fiftyTwoWeekLow?: number;
-  marketCap?: number;
-  trailingPE?: number;
-  dividendYield?: number;
-  regularMarketVolume?: number;
-  averageDailyVolume3Month?: number;
-  sector?: string;
-  industry?: string;
-}
-
-interface StockCandle {
-  timestamp: number;
-  open: number | null;
-  high: number | null;
-  low: number | null;
-  close: number | null;
-  volume: number | null;
-}
-
-interface StockNewsItem {
-  id: string;
-  title: string;
-  link: string;
-  publisher?: string;
-  provider?: string;
-  summary?: string;
-  publishDate?: string;
-  thumbnail?: string;
-}
 
 const formatMarketCap = (value?: number) => {
   if (!value) return 'N/A';
@@ -88,78 +43,8 @@ const priceTrendColor = (value?: number) => {
   return value >= 0 ? 'text-emerald-300' : 'text-rose-300';
 };
 
-const MOCK_STOCK_DATA: StockQuote = {
-  symbol: 'AAPL',
-  longName: 'Apple Inc.',
-  shortName: 'AAPL',
-  currency: 'USD',
-  exchangeName: 'NASDAQ',
-  marketState: 'REGULAR',
-  regularMarketPrice: 182.45,
-  regularMarketChange: 2.35,
-  regularMarketChangePercent: 1.3,
-  previousClose: 180.1,
-  open: 179.8,
-  dayHigh: 183.2,
-  dayLow: 179.5,
-  fiftyTwoWeekHigh: 199.62,
-  fiftyTwoWeekLow: 124.17,
-  marketCap: 2850000000000,
-  trailingPE: 28.5,
-  dividendYield: 0.0042,
-  regularMarketVolume: 52000000,
-  averageDailyVolume3Month: 48000000,
-  sector: 'Technology',
-  industry: 'Consumer Electronics',
-};
-
-const MOCK_CANDLES = Array.from({ length: 30 }, (_, i) => {
-  const date = new Date();
-  date.setDate(date.getDate() - (30 - i));
-
-  return {
-    timestamp: date.getTime(),
-    open: 175 + Math.random() * 10,
-    high: 180 + Math.random() * 10,
-    low: 172 + Math.random() * 10,
-    close: 177 + Math.random() * 10,
-    volume: 45000000 + Math.random() * 20000000,
-  };
-});
-
-const MOCK_NEWS: StockNewsItem[] = [
-  {
-    id: '1',
-    title: 'Apple Inc. Reports Strong Q3 Earnings Beat',
-    link: '#',
-    publisher: 'Reuters',
-    provider: 'Yahoo Finance',
-    summary:
-      'Apple exceeded analyst expectations with robust iPhone sales and services revenue.',
-    publishDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    id: '2',
-    title: 'AAPL Reaches New All-Time High on AI Optimism',
-    link: '#',
-    publisher: 'Bloomberg',
-    provider: 'Yahoo Finance',
-    summary:
-      "Investors react positively to Apple's artificial intelligence roadmap.",
-    publishDate: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-];
-
-function debounce<Value>(fn: (value: Value) => void, delay: number) {
-  let timeout: number | null = null;
-
-  return (value: Value) => {
-    if (timeout !== null) {
-      window.clearTimeout(timeout);
-    }
-
-    timeout = window.setTimeout(() => fn(value), delay);
-  };
+function isAbortError(error: unknown) {
+  return error instanceof DOMException && error.name === 'AbortError';
 }
 
 export function StockSearchPanel() {
@@ -173,63 +58,88 @@ export function StockSearchPanel() {
   const [loading, setLoading] = useState(false);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [newsError, setNewsError] = useState<string | null>(null);
 
-  const inputRef = useRef<HTMLInputElement | null>(null);
-  const suggestionBoxRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const trimmedQuery = query.trim();
 
-  const loadSuggestions = useCallback(
-    debounce(async (value: string) => {
-      if (!value.trim()) {
-        setSuggestions([]);
-        setSearching(false);
-        return;
-      }
+    // Selecting a suggestion rewrites the input to "SYMBOL - Company".
+    // Do not immediately search that display string again.
+    if (
+      !trimmedQuery ||
+      (selectedSymbol && trimmedQuery.startsWith(`${selectedSymbol} - `))
+    ) {
+      setSuggestions([]);
+      setSearching(false);
+      return;
+    }
 
+    const controller = new AbortController();
+    const timeout = window.setTimeout(async () => {
       setSearching(true);
       setError(null);
 
       try {
         const response = await fetch(
-          `/api/search?q=${encodeURIComponent(value.trim())}`
+          `/api/search?q=${encodeURIComponent(trimmedQuery)}`,
+          { signal: controller.signal }
         );
-
-        const payload = await response.json();
+        const payload = await response.json().catch(() => null);
 
         if (!response.ok) {
           throw new Error(payload?.error || 'Search failed');
         }
 
-        setSuggestions(payload.suggestions ?? []);
+        setSuggestions(payload?.suggestions ?? []);
+        setSelectedIndex(-1);
       } catch (e: unknown) {
-        const errorMsg =
-          e instanceof Error ? e.message : 'Unable to fetch suggestions';
+        if (isAbortError(e)) return;
 
-        setError(errorMsg);
+        setError(
+          e instanceof Error ? e.message : 'Unable to fetch suggestions'
+        );
         setSuggestions([]);
       } finally {
-        setSearching(false);
+        if (!controller.signal.aborted) {
+          setSearching(false);
+        }
       }
-    }, 300),
-    []
-  );
+    }, 300);
 
-  useEffect(() => {
-    loadSuggestions(query);
-  }, [query, loadSuggestions]);
+    return () => {
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [query, selectedSymbol]);
 
   useEffect(() => {
     if (!selectedSymbol) return;
 
+    const controller = new AbortController();
+
     const loadStock = async () => {
       setLoading(true);
       setError(null);
+      setNewsError(null);
+      setQuote(null);
+      setCandles([]);
+      setNews([]);
 
       try {
-        const stockRes = await fetch(
-          `/api/stocks/${encodeURIComponent(selectedSymbol)}`
-        );
+        const encodedSymbol = encodeURIComponent(selectedSymbol);
+        const [stockRes, newsRes] = await Promise.all([
+          fetch(`/api/stocks/${encodedSymbol}`, {
+            signal: controller.signal,
+          }),
+          fetch(`/api/stocks/${encodedSymbol}/news`, {
+            signal: controller.signal,
+          }),
+        ]);
 
-        const stockPayload = await stockRes.json();
+        const [stockPayload, newsPayload] = await Promise.all([
+          stockRes.json().catch(() => null),
+          newsRes.json().catch(() => null),
+        ]);
 
         if (!stockRes.ok) {
           throw new Error(
@@ -238,36 +148,47 @@ export function StockSearchPanel() {
           );
         }
 
-        const newsRes = await fetch(
-          `/api/stocks/${encodeURIComponent(selectedSymbol)}/news`
-        );
+        setQuote(stockPayload?.quote ?? null);
+        setCandles(stockPayload?.candles ?? []);
 
-        const newsPayload = await newsRes.json();
+        if (newsRes.ok) {
+          setNews(newsPayload?.news ?? []);
+        } else {
+          setNews([]);
+          setNewsError(
+            newsPayload?.error || 'Unable to load headlines right now.'
+          );
+        }
 
-        setQuote(stockPayload.quote ?? null);
-        setCandles(stockPayload.candles ?? []);
-        setNews(newsPayload.news ?? []);
         setSelectedIndex(-1);
       } catch (e: unknown) {
-        const errorMsg =
-          e instanceof Error ? e.message : 'Unable to load stock details';
+        if (isAbortError(e)) return;
 
-        setQuote(MOCK_STOCK_DATA);
-        setCandles(MOCK_CANDLES);
-        setNews(MOCK_NEWS);
-        setError(`⚠️ Using sample data: ${errorMsg}. Check your API connection.`);
+        setQuote(null);
+        setCandles([]);
+        setNews([]);
+        setError(
+          e instanceof Error
+            ? e.message
+            : 'Unable to load stock details right now.'
+        );
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
     loadStock();
+
+    return () => controller.abort();
   }, [selectedSymbol]);
 
   const handleSelect = (suggestion: SearchSuggestion) => {
     setSelectedSymbol(suggestion.symbol);
     setQuery(`${suggestion.symbol} - ${suggestion.name}`);
     setSuggestions([]);
+    setSelectedIndex(-1);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -282,7 +203,7 @@ export function StockSearchPanel() {
 
     if (event.key === 'ArrowUp') {
       event.preventDefault();
-      setSelectedIndex((prev) => Math.max(prev - 1, 0));
+      setSelectedIndex((prev) => Math.max(prev - 1, -1));
     }
 
     if (event.key === 'Enter') {
@@ -300,13 +221,15 @@ export function StockSearchPanel() {
 
   const chartData = useMemo(
     () =>
-      candles.map((candle) => ({
-        date: new Date(candle.timestamp).toLocaleDateString('en-US', {
-          month: 'short',
-          day: 'numeric',
-        }),
-        close: candle.close ?? 0,
-      })),
+      candles
+        .filter((candle) => candle.close !== null)
+        .map((candle) => ({
+          date: new Date(candle.timestamp).toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+          }),
+          close: candle.close as number,
+        })),
     [candles]
   );
 
@@ -337,7 +260,6 @@ export function StockSearchPanel() {
                 <Search className="h-5 w-5 text-slate-400" />
 
                 <input
-                  ref={inputRef}
                   value={query}
                   onChange={(event) => {
                     setQuery(event.target.value);
@@ -352,7 +274,6 @@ export function StockSearchPanel() {
 
               {suggestions.length > 0 && (
                 <div
-                  ref={suggestionBoxRef}
                   className="glass-card absolute left-0 right-0 z-50 mt-2 max-h-80 overflow-hidden overflow-y-auto rounded-3xl border border-slate-700 bg-slate-950/90 shadow-2xl shadow-slate-950/30"
                 >
                   {suggestions.map((item, index) => (
@@ -723,7 +644,8 @@ export function StockSearchPanel() {
                     ))
                   ) : (
                     <div className="text-slate-500">
-                      No recent headlines found for this symbol.
+                      {newsError ??
+                        'No recent headlines found for this symbol.'}
                     </div>
                   )}
                 </div>

@@ -1,54 +1,40 @@
-'use client';
-
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { ArrowRight, ShieldAlert } from 'lucide-react';
-import { VideoBackground } from '../../components/VideoBackground';
+import { AuthCard } from '../../components/AuthCard';
 
 export default function SignInPage() {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#09090b]">
-      <VideoBackground overlay="auth" />
-
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(34,211,238,0.08),transparent_35%)]" />
-
-      <div className="relative z-10 flex min-h-screen items-center justify-center px-4 py-10 sm:px-6">
-        <motion.section
-          initial={false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
-          className="w-full max-w-md rounded-2xl border border-white/[0.09] bg-black/40 p-6 text-center shadow-2xl shadow-black/40 backdrop-blur-2xl sm:p-8"
-        >
-          <div className="mx-auto mb-7 flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-400/20 bg-cyan-400/10 text-xl font-bold tracking-tight text-cyan-300">
-            SS
-          </div>
-
-          <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-            StockSense AI demo
-          </h1>
-
-          <div className="mt-6 flex gap-3 rounded-2xl border border-amber-400/20 bg-amber-400/10 p-4 text-left text-sm leading-6 text-amber-100">
-            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" />
-            <p>
-              Accounts and sign-in are not connected yet. This demo does not
-              collect credentials or create a session.
-            </p>
-          </div>
-
-          <Link
-            href="/"
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-cyan-300/20 bg-cyan-400 px-6 py-3.5 text-sm font-semibold text-black transition hover:bg-cyan-300"
-          >
-            Continue to demo
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-
-          <p className="mt-5 text-xs leading-5 text-zinc-500">
-            Dashboard, portfolio, and workspace values are sample data. Stock
-            search on the Portfolio page uses live market data.
-          </p>
-        </motion.section>
+    <AuthCard
+      modeLabel="Sign in"
+      headline="No account."
+      headlineMuted="No theatre."
+      intro="StockSense is a demo terminal right now. There is no sign-in form to fill, no password to hand over, and no session pretending to exist."
+      title="Sign-in is not connected"
+      subtitle="Accounts and authentication will arrive with real user data storage. Until then, the demo is open and clearly labelled."
+    >
+      <div className="flex gap-3 border-l-2 border-[#1ad96b] bg-[#0a1f11] p-4 text-sm leading-6 text-[#dce8dc]">
+        <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#1ad96b]" />
+        <p>
+          This page does not collect credentials or create a session. If a
+          future version asks for a password, it will be through real
+          authentication.
+        </p>
       </div>
-    </main>
+
+      <Link
+        href="/"
+        className="mt-6 flex w-full items-center justify-center gap-2 bg-[#1ad96b] px-6 py-3.5 text-sm font-semibold text-[#03130a] transition-colors hover:bg-[#4be584]"
+      >
+        Continue to demo
+        <ArrowRight className="h-4 w-4" />
+      </Link>
+
+      <p className="mt-5 text-center text-sm text-[#8aa391]">
+        Looking for account creation?{' '}
+        <Link href="/signup" className="text-[#1ad96b] transition-colors hover:text-[#4be584]">
+          View sign-up status
+        </Link>
+      </p>
+    </AuthCard>
   );
 }

@@ -1,6 +1,6 @@
 # Stocksense-AI
 
-An **AI assistant for trading** — market data, AI-driven insights and interactive charts in one Next.js app.
+A **stock-market demo** with live symbol search, charts, headlines, and an optional server-side AI analysis endpoint.
 
 **Live demo:** https://stocksense-ai-thiteswapnil1212-hues-projects.vercel.app/
 
@@ -9,7 +9,7 @@ An **AI assistant for trading** — market data, AI-driven insights and interact
 - **Dashboard** (`/`) — market overview: index cards (NIFTY 50, S&P 500, NASDAQ, BTC), intraday trend, AI analysis panel, portfolio snapshot, recent signals
 - **Portfolio** (`/portfolio`) — holdings, performance vs benchmark, snapshot
 - **Workspace** (`/workspace`) — side-by-side stock comparison (e.g. NVDA vs AMD): strength scores, volatility overlay, comparison snapshot, terminal
-- **Stock search** — live lookup by symbol — the only view that fetches live data (see Honest limits)
+- **Stock search** (on Portfolio) — live lookup by symbol — the only view that fetches live data (see Honest limits)
 - **API routes** — quotes, history, analysis, news, search, trending
 
 ## How it works
@@ -41,8 +41,8 @@ flowchart LR
     API --> YF["yahoo-finance2<br/>quotes · history"]
     API --> AI["OpenAI SDK<br/>AI insights · Q&A"]
     App --> Charts["Recharts<br/>interactive charts · 3D view"]
-    App --> Store["Persistence<br/>better-sqlite3 local · Upstash Redis"]
-    App --> Video["public/videos<br/>background video"]
+    App --> Store["Optional cache / rate limit<br/>Upstash Redis"]
+    App --> Video["public/videos<br/>sign-in background video"]
 ```
 
 ## API
@@ -50,34 +50,34 @@ flowchart LR
 | Route | What it does |
 |---|---|
 | `GET /api/search?q=…` | Symbol search |
-| `GET /api/stocks/:symbol` | Quote + history (yahoo-finance2) |
-| `GET /api/analysis/:symbol` | AI analysis (OpenAI SDK) |
+| `GET /api/stocks/:symbol?range=1mo&interval=1d` | Quote + history (yahoo-finance2) |
+| `POST /api/analysis/:symbol` | Optional AI analysis; disabled unless `ENABLE_AI_ANALYSIS=true`, rate-limited per client IP |
 | `GET /api/news` | Market news |
 | `GET /api/trending` | Trending tickers |
 
 ## Honest limits — read this first
 
-- **Dashboard, Portfolio and Workspace show static demo data.** Their numbers are hardcoded in the components (`components/DashboardPreview.tsx`, `components/PortfolioTerminalScreen.tsx`, `components/WorkspaceScreen.tsx` — no `fetch`, no `useEffect`). The "LIVE" badges on the dashboard do not mean live data.
-- **Only stock search fetches live data** (`components/StockSearchPanel.tsx` → `/api/search`, `/api/stocks` → yahoo-finance2).
-- **AI features need keys.** No API keys are configured on the Vercel deployment, so OpenAI/Upstash-backed features don't work on the live demo. Set OpenAI + Upstash keys in `.env.local` locally (there is no `.env.example` in the repo) or in the Vercel dashboard.
+- **Dashboard, Portfolio and Workspace show static demo data.** Their numbers are hardcoded in the components (`components/DashboardPreview.tsx`, `components/PortfolioTerminalScreen.tsx`, `components/WorkspaceScreen.tsx`). The UI now labels these surfaces as demo/sample data and disables their non-functional controls.
+- **Only stock search fetches live data** (`components/StockSearchPanel.tsx` on the Portfolio page → `/api/search`, `/api/stocks`, `/api/stocks/:symbol/news` → yahoo-finance2).
+- **AI analysis is opt-in.** It stays disabled unless `ENABLE_AI_ANALYSIS=true` and `OPENAI_API_KEY` are configured. Requests are input-limited and rate-limited. Copy `.env.example` to `.env.local` for local configuration; never commit real keys.
 - **Dashboard layout defect** (seen 2026-11-20 at 1919×998): cards overlap and clip each other, and the fixed AI Copilot bar covers the chart and the signals table.
-- **Dead navigation.** Sidebar items Market Overview, Watchlist, AI Analyst, Research Reports and Settings only highlight — they don't navigate. Only Dashboard, Portfolio and Workspace are real routes.
+- **Accounts are not connected.** Sign-in and sign-up pages clearly state that no credentials are collected and no session or account is created.
 - **Portfolio Snapshot shows N/A** for Value, P&L and This week, and Headlines is empty, on the live demo (seen 2026-11-20).
-- **Repo is 111 MB because of two videos.** `public/videos/` holds `hero-bg.mp4` (~30 MB) and `market.mp4` (~79 MB), used as background video. The code itself is small.
+- **Repo is about 110 MB because of two videos.** `public/videos/` holds `hero-bg.mp4` (~30 MB, used on sign-in) and `market.mp4` (~79 MB, currently unused). The code itself is small.
 
 ## Tech stack
 
 | Layer | Choice |
 |---|---|
-| Framework | Next.js 15.2.6 (App Router) · React 19 · TypeScript |
+| Framework | Next.js 15.5.29 (App Router) · React 19.3 · TypeScript |
 | Styling | Tailwind CSS v3 · Framer Motion · lucide-react |
 | Market data | yahoo-finance2 |
 | AI | OpenAI SDK |
 | Charts | Recharts · @react-three/fiber + @react-three/drei (3D view) |
-| Persistence | better-sqlite3 (local) · Upstash Redis (shared state) |
-| Validation | Zod / Yup |
+| Cache / rate limiting | Optional Upstash Redis; no user database yet |
+| Validation | Zod |
 
-Next.js was patched 15.2.3 → 15.2.6 because Vercel blocks 15.2.3 (CVE-2025-66478, React2Shell).
+Next.js was upgraded to the patched 15.5 line after earlier 15.2.x releases were blocked/flagged for React Server Components security issues.
 
 ## Project structure
 
@@ -96,7 +96,7 @@ npm run dev      # http://localhost:3000
 npm run build
 ```
 
-Configure API keys (OpenAI, Upstash) in `.env.local` before running — there is no `.env.example` in the repo.
+Copy `.env.example` to `.env.local` if you want optional OpenAI analysis or Upstash Redis caching/rate limiting. Live stock search works without those keys.
 
 ## Disclaimer
 

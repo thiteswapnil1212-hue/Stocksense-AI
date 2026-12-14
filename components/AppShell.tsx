@@ -61,7 +61,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         data. Stock search on the Portfolio page uses live market data.
       </div>
 
-      <main className="pb-24">{children}</main>
+      <main className="pb-40 md:pb-32">{children}</main>
 
       <CommandBar label="Demo" placeholder="AI copilot is not connected yet" />
 

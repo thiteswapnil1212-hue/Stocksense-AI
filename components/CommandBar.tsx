@@ -10,15 +10,16 @@ export function CommandBar({ placeholder, label }: { placeholder: string; label:
         <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#8f9397]">{label}</span>
       </div>
       <input
-        className="flex-1 bg-transparent text-sm text-[#f3f0ee] outline-none placeholder:text-[#7b7f83]"
+        disabled
+        className="min-w-0 flex-1 cursor-not-allowed bg-transparent text-sm text-[#f3f0ee] outline-none placeholder:text-[#7b7f83]"
         placeholder={placeholder}
         aria-label={placeholder}
       />
       <div className="flex items-center gap-2">
-        <button type="button" className="rounded-full border border-[#2b2b2b] p-2 text-[#8f9397] transition hover:text-white" aria-label="Voice input">
+        <button type="button" disabled className="cursor-not-allowed rounded-full border border-[#2b2b2b] p-2 text-[#8f9397] opacity-60" aria-label="Voice input unavailable">
           <Mic className="h-4 w-4" />
         </button>
-        <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#00f0ff] text-[#00363a] transition hover:brightness-110 active:scale-95">
+        <button type="button" disabled aria-label="AI copilot unavailable" className="flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-full bg-[#00f0ff] text-[#00363a] opacity-60">
           <ArrowRight className="h-4 w-4" />
         </button>
       </div>

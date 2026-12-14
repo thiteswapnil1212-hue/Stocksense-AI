@@ -124,13 +124,22 @@ export function DashboardPreview() {
               This overview is a static sample. For live company price,
               valuation, range and headlines, use the lookup in Portfolio.
             </p>
-            <Link
-              href="/portfolio"
-              className="mt-6 inline-flex items-center gap-2 border border-[#245233] px-4 py-2.5 text-sm font-medium text-[#f4fbf0] transition-colors hover:border-[#1ad96b] hover:text-[#1ad96b]"
-            >
-              Open live company lookup
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                href="/trade-check"
+                className="inline-flex items-center gap-2 bg-[#1ad96b] px-4 py-2.5 text-sm font-semibold text-[#03130a] transition-colors hover:bg-[#4be584]"
+              >
+                Open today&apos;s Risk Desk
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/portfolio"
+                className="inline-flex items-center gap-2 border border-[#245233] px-4 py-2.5 text-sm font-medium text-[#f4fbf0] transition-colors hover:border-[#1ad96b] hover:text-[#1ad96b]"
+              >
+                Open live company lookup
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
 
           <div className="border-l border-[#17301f] pl-5 sm:pl-7">

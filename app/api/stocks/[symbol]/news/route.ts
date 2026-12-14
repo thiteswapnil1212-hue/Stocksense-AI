@@ -1,21 +1,28 @@
 import { NextResponse } from "next/server";
+import {
+  invalidRequest,
+  symbolParamsSchema,
+  upstreamError,
+} from "@/lib/server/api";
 import { fetchStockNewsBySymbolWithCache } from "@/lib/server/stock-data";
 
 export async function GET(
   _req: Request,
   { params }: { params: Promise<{ symbol: string }> }
 ) {
-  try {
-    const { symbol: rawSymbol } = await params;
-    const symbol = rawSymbol?.toUpperCase();
-    if (!symbol) {
-      return NextResponse.json({ error: "Symbol is required." }, { status: 400 });
-    }
+  const parsedParams = symbolParamsSchema.safeParse(await params);
 
-    const news = await fetchStockNewsBySymbolWithCache(symbol);
+  if (!parsedParams.success) {
+    return invalidRequest("Invalid stock symbol.");
+  }
+
+  try {
+    const news = await fetchStockNewsBySymbolWithCache(
+      parsedParams.data.symbol
+    );
     return NextResponse.json({ news });
   } catch (error: unknown) {
     console.error("GET /api/stocks/[symbol]/news error", error);
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Unable to fetch news." }, { status: 500 });
+    return upstreamError("Unable to fetch news right now.");
   }
 }

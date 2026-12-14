@@ -19,11 +19,33 @@ function resolveConstructor(): YahooFinanceConstructor {
   return ctor;
 }
 
+const YAHOO_TIMEOUT_MS = 10_000;
+
+function fetchWithTimeout(
+  input: RequestInfo | URL,
+  init?: RequestInit
+): Promise<Response> {
+  const timeoutSignal = AbortSignal.timeout(YAHOO_TIMEOUT_MS);
+  const signal = init?.signal
+    ? AbortSignal.any([init.signal, timeoutSignal])
+    : timeoutSignal;
+
+  return fetch(input, {
+    ...init,
+    signal,
+  });
+}
+
 export function getYahooFinance(): YahooFinanceClient {
   if (!client) {
     const YahooFinance = resolveConstructor();
     client = new YahooFinance({
       suppressNotices: ["yahooSurvey"],
+      fetch: fetchWithTimeout,
+      queue: {
+        concurrency: 4,
+        interval: 100,
+      },
     });
   }
 

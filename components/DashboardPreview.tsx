@@ -1,9 +1,8 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { Search, Bell, UserCircle, Sparkles, TrendingUp, FileText, Settings, Grid } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
-const navItems = ['Dashboard', 'Market Overview', 'Watchlist', 'Portfolio', 'AI Analyst', 'Research Reports', 'Settings'];
 const marketCards = [
   { label: 'NIFTY 50', value: '21,608.12', change: '+0.97%', spark: [20, 22, 19, 21, 24, 23, 25] },
   { label: 'S&P 500', value: '5,234.88', change: '+0.46%', spark: [22, 21, 24, 26, 27, 28, 29] },
@@ -12,8 +11,8 @@ const marketCards = [
 ];
 
 const panelMetrics = [
-  { label: 'Recommendation', value: 'Strong Buy' },
-  { label: 'Confidence', value: '92%' },
+  { label: 'Sample stance', value: 'Strong buy' },
+  { label: 'Illustrative confidence', value: '92%' },
   { label: 'Risk', value: 'Moderate' },
   { label: 'Sentiment', value: 'Bullish' },
 ];
@@ -25,23 +24,34 @@ const positions = [
   { symbol: 'RELIANCE', signal: 'Buy', confidence: '88%', status: 'Active' },
 ];
 
+const allocation = [
+  { label: 'Equities', value: '64%', width: '64%' },
+  { label: 'Crypto', value: '18%', width: '18%' },
+  { label: 'Cash', value: '18%', width: '18%' },
+];
+
 function Sparkline({ values }: { values: number[] }) {
   const max = Math.max(...values);
   const min = Math.min(...values);
   const points = values
     .map((value, index) => {
       const x = (index / (values.length - 1)) * 100;
-      const y = 100 - ((value - min) / (max - min || 1)) * 100;
+      const y = 92 - ((value - min) / (max - min || 1)) * 84;
       return `${x},${y}`;
     })
     .join(' ');
 
   return (
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-10 w-full overflow-visible">
+    <svg
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      className="h-10 w-full overflow-visible"
+      aria-hidden="true"
+    >
       <polyline
         fill="none"
-        stroke="#4f7cff"
-        strokeWidth="3"
+        stroke="#e8b34b"
+        strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
         points={points}
@@ -52,219 +62,271 @@ function Sparkline({ values }: { values: number[] }) {
 
 function TradingChart() {
   return (
-    <svg viewBox="0 0 720 320" className="h-full w-full">
-      <defs>
-        <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#4f7cff" stopOpacity="0.72" />
-          <stop offset="100%" stopColor="#4f7cff" stopOpacity="0.04" />
-        </linearGradient>
-      </defs>
+    <svg
+      viewBox="0 0 1000 320"
+      preserveAspectRatio="none"
+      className="h-72 w-full"
+      aria-label="Sample intraday market trend chart"
+    >
+      {[48, 112, 176, 240, 304].map((y) => (
+        <line key={y} x1="0" x2="1000" y1={y} y2={y} stroke="#20241d" strokeWidth="1" />
+      ))}
+      {[125, 250, 375, 500, 625, 750, 875].map((x) => (
+        <line key={x} x1={x} x2={x} y1="0" y2="320" stroke="#171a15" strokeWidth="1" />
+      ))}
       <path
-        d="M0,220 C100,180 170,150 240,170 C310,190 340,120 420,135 C500,150 560,110 640,90 C700,80 720,75 720,75"
+        d="M0 238 C110 206 175 176 255 190 C335 204 380 132 470 148 C560 164 620 116 720 102 C820 88 910 72 1000 62 L1000 320 L0 320 Z"
+        fill="#e8b34b"
+        opacity="0.07"
+      />
+      <path
+        d="M0 238 C110 206 175 176 255 190 C335 204 380 132 470 148 C560 164 620 116 720 102 C820 88 910 72 1000 62"
         fill="none"
-        stroke="#00e5ff"
-        strokeWidth="3.5"
+        stroke="#e8b34b"
+        strokeWidth="2.5"
         strokeLinecap="round"
       />
       <path
-        d="M0,220 C100,180 170,150 240,170 C310,190 340,120 420,135 C500,150 560,110 640,90 C700,80 720,75 720,75 L720,320 L0,320 Z"
-        fill="url(#chartGradient)"
-        opacity="0.92"
+        d="M0 258 C130 244 230 230 340 218 C470 204 570 188 700 172 C820 158 920 148 1000 140"
+        fill="none"
+        stroke="#62675b"
+        strokeDasharray="5 7"
+        strokeWidth="1.5"
       />
-      <g opacity="0.7">
-        {[50, 100, 150, 200, 250, 300].map((y) => (
-          <line key={y} x1="0" y1={y} x2="720" y2={y} stroke="rgba(148,163,184,0.12)" strokeWidth="1" />
-        ))}
-      </g>
-      <circle cx="420" cy="135" r="5.5" fill="#00e5ff" />
-      <circle cx="720" cy="75" r="5.5" fill="#4f7cff" />
+      <circle cx="470" cy="148" r="4" fill="#0b0c0a" stroke="#e8b34b" strokeWidth="2" />
+      <circle cx="1000" cy="62" r="4" fill="#e8b34b" />
     </svg>
   );
 }
 
 export function DashboardPreview() {
   return (
-    <motion.section
-      initial={false}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.65, ease: 'easeOut' }}
-      className="relative z-10 mx-auto mt-6 flex w-full max-w-[1500px] flex-col gap-6 rounded-[2rem] border border-white/10 bg-white/5 p-4 shadow-[0_40px_120px_rgba(0,0,0,0.23)] backdrop-blur-2xl sm:p-6 md:p-8"
-    >
-      <div className="grid min-w-0 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] 2xl:grid-cols-[260px_minmax(0,1fr)_300px] 2xl:items-start">
-        <aside className="space-y-6 rounded-[1.75rem] border border-white/10 bg-slate-950/80 p-5 shadow-xl shadow-slate-950/20">
-          <div className="flex min-w-0 flex-col gap-3 rounded-3xl border border-white/8 bg-white/5 px-4 py-4">
-            <div className="flex min-w-0 items-center gap-3 text-slate-100">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-900">
-                <Grid className="h-5 w-5 text-sky-300" />
+    <div className="bg-[#0b0c0a] text-[#ece8df]">
+      <main className="mx-auto max-w-[1440px] px-4 pb-16 pt-8 sm:px-6 lg:px-10 lg:pt-12">
+        <section className="grid gap-8 border-b border-[#262a22] pb-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-end">
+          <div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <p className="terminal-label">Dashboard</p>
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#e8b34b]">
+                Sample market overview
+              </span>
+            </div>
+            <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.045em] text-[#f2eee3] sm:text-6xl">
+              The market,
+              <span className="block text-[#777c6e]">stripped down.</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-[15px] leading-7 text-[#a9a698]">
+              This overview is a static sample. For live company price,
+              valuation, range and headlines, use the lookup in Portfolio.
+            </p>
+            <Link
+              href="/portfolio"
+              className="mt-6 inline-flex items-center gap-2 border border-[#343a2e] px-4 py-2.5 text-sm font-medium text-[#f2eee3] transition-colors hover:border-[#e8b34b] hover:text-[#e8b34b]"
+            >
+              Open live company lookup
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="border-l border-[#262a22] pl-5 sm:pl-7">
+            <p className="terminal-label">Sample account value</p>
+            <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-2">
+              <p className="terminal-number text-4xl font-medium text-[#f2eee3] sm:text-5xl">
+                $1,486,200
+              </p>
+              <span className="inline-flex items-center gap-1 font-mono text-sm text-[#9bc53d]">
+                <ArrowUpRight className="h-4 w-4" />
+                2.6%
+              </span>
+            </div>
+            <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5">
+              <div>
+                <dt className="terminal-label">Daily P/L</dt>
+                <dd className="terminal-number mt-1.5 text-sm text-[#9bc53d]">+$16,400</dd>
               </div>
               <div>
-                <p className="truncate text-sm uppercase tracking-[0.18em] text-slate-400">StockSense</p>
-                <p className="truncate text-sm font-semibold text-white">Sample-data demo</p>
+                <dt className="terminal-label">Exposure</dt>
+                <dd className="terminal-number mt-1.5 text-sm text-[#ece8df]">64% equities</dd>
               </div>
-            </div>
-            <button disabled title="Demo control — not connected yet" className="self-start rounded-2xl border border-white/10 bg-slate-900 px-3 py-2 text-xs font-semibold text-sky-300">Demo</button>
+              <div>
+                <dt className="terminal-label">Data source</dt>
+                <dd className="mt-1.5 text-sm text-[#ece8df]">Static sample</dd>
+              </div>
+              <div>
+                <dt className="terminal-label">Live route</dt>
+                <dd className="mt-1.5 text-sm text-[#e8b34b]">Portfolio lookup</dd>
+              </div>
+            </dl>
           </div>
-          <div className="space-y-2 text-sm text-slate-400">
-            {navItems.map((item) => (
-              <button disabled title="Demo control — not connected yet" key={item} className="flex w-full items-center gap-3 rounded-3xl px-4 py-3 text-left transition hover:bg-white/5 hover:text-white">
-                {item === 'AI Analyst' ? <Sparkles className="h-4 w-4 text-sky-300" /> : item === 'Research Reports' ? <FileText className="h-4 w-4 text-slate-300" /> : item === 'Settings' ? <Settings className="h-4 w-4 text-slate-300" /> : <TrendingUp className="h-4 w-4 text-slate-300" />}
-                <span>{item}</span>
-              </button>
-            ))}
-          </div>
-        </aside>
+        </section>
 
-        <main className="min-w-0 space-y-6 rounded-[1.75rem] border border-white/10 bg-slate-950/75 p-4 shadow-2xl shadow-slate-950/10 sm:p-5 md:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+        <section className="border-b border-[#262a22] py-10">
+          <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-sm uppercase tracking-[0.28em] text-slate-400">Welcome Back</p>
-              <h3 className="mt-2 text-2xl font-semibold text-white">Sample market intelligence dashboard.</h3>
+              <p className="terminal-label">Sample index tape</p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f2eee3]">
+                Markets at a glance
+              </h2>
             </div>
-            <div className="flex items-center gap-3 rounded-3xl bg-slate-900/80 px-4 py-3 text-slate-300">
-              <Bell className="h-4 w-4 text-sky-300" />
-              <span>Demo alerts</span>
-            </div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#62675b]">
+              Not a live feed
+            </p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
-            {marketCards.map((market) => (
-              <div key={market.label} className="min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-4 shadow-sm backdrop-blur-xl">
+          <div className="mt-7 grid border border-[#262a22] sm:grid-cols-2 xl:grid-cols-4">
+            {marketCards.map((market, index) => (
+              <article
+                key={market.label}
+                className={`min-w-0 bg-[#0e100d] p-5 ${
+                  index > 0 ? 'border-t border-[#262a22] sm:border-t-0' : ''
+                } ${index % 2 === 1 ? 'sm:border-l sm:border-[#262a22]' : ''} ${
+                  index > 1 ? 'sm:border-t sm:border-[#262a22] xl:border-t-0' : ''
+                } ${index > 0 ? 'xl:border-l xl:border-[#262a22]' : ''}`}
+              >
                 <div className="flex items-center justify-between gap-3">
-                  <p className="min-w-0 truncate text-sm font-medium text-slate-300">{market.label}</p>
-                  <span className="shrink-0 rounded-2xl bg-slate-900 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-slate-400">Sample</span>
+                  <p className="terminal-label">{market.label}</p>
+                  <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#62675b]">
+                    Sample
+                  </span>
                 </div>
-                <div className="mt-5 space-y-3">
-                  <div className="min-w-0">
-                    <p className="break-words text-2xl font-semibold text-white">{market.value}</p>
-                    <p className="mt-1 text-sm text-sky-300">{market.change}</p>
-                  </div>
-                  <div className="h-10 w-full min-w-0">
-                    <Sparkline values={market.spark} />
-                  </div>
+                <p className="terminal-number mt-5 whitespace-nowrap text-3xl font-medium text-[#f2eee3]">
+                  {market.value}
+                </p>
+                <p className="mt-2 inline-flex items-center gap-1 font-mono text-sm text-[#9bc53d]">
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                  {market.change}
+                </p>
+                <div className="mt-5 border-t border-[#20241d] pt-3">
+                  <Sparkline values={market.spark} />
                 </div>
-              </div>
+              </article>
             ))}
           </div>
+        </section>
 
-          <div className="grid min-w-0 gap-6 2xl:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.8fr)]">
-            <div className="rounded-[1.75rem] border border-white/10 bg-slate-950/80 p-5 shadow-xl shadow-slate-950/20">
-              <div className="mb-5 flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-sm uppercase tracking-[0.26em] text-slate-400">Sample intraday trend</p>
-                  <h4 className="mt-3 text-xl font-semibold text-white">Illustrative flow</h4>
-                </div>
-                <div className="rounded-3xl bg-slate-900 px-4 py-2 text-xs uppercase tracking-[0.18em] text-slate-400">Demo</div>
+        <section className="grid border-b border-[#262a22] lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="py-10 lg:pr-10">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="terminal-label">Sample intraday trend</p>
+                <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f2eee3]">
+                  Illustrative flow
+                </h2>
               </div>
-              <div className="relative h-[320px] overflow-hidden rounded-3xl bg-slate-900/80 p-5">
-                <div className="absolute inset-0 bg-gradient-to-b from-slate-950/30 via-transparent to-transparent" />
-                <TradingChart />
+              <div className="flex gap-5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#83887a]">
+                <span className="flex items-center gap-2">
+                  <span className="h-px w-5 bg-[#e8b34b]" /> Sample index
+                </span>
+                <span className="flex items-center gap-2">
+                  <span className="h-px w-5 bg-[#62675b]" /> Baseline
+                </span>
               </div>
             </div>
-
-            <div className="space-y-5">
-              <div className="rounded-[1.75rem] border border-white/10 bg-slate-950/80 p-5 shadow-xl shadow-slate-950/20">
-                <h5 className="text-sm uppercase tracking-[0.26em] text-slate-400">Sample AI analysis</h5>
-                <div className="mt-5 grid gap-4">
-                  {panelMetrics.map((metric) => (
-                    <div key={metric.label} className="rounded-3xl bg-white/5 p-4">
-                      <p className="text-sm text-slate-400">{metric.label}</p>
-                      <p className="mt-2 text-xl font-semibold text-white">{metric.value}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="rounded-[1.75rem] border border-white/10 bg-slate-950/80 p-5 shadow-xl shadow-slate-950/20">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <p className="text-sm uppercase tracking-[0.26em] text-slate-400">Portfolio</p>
-                    <p className="mt-2 text-2xl font-semibold text-white">$1,486,200</p>
-                  </div>
-                  <div className="rounded-3xl bg-sky-500/15 px-3 py-2 text-sm font-semibold text-sky-300">+2.6%</div>
-                </div>
-                <div className="mt-5 space-y-3 text-sm text-slate-400">
-                  <div className="flex items-center justify-between gap-2">
-                    <span>Total value</span>
-                    <span className="text-white">$1.49M</span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span>Daily P/L</span>
-                    <span className="text-emerald-300">+$16,400</span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span>Allocation</span>
-                    <span className="text-white">Equities 64%</span>
-                  </div>
-                </div>
-                <div className="mt-5 grid gap-3 rounded-3xl bg-slate-900/60 p-4 text-sm text-slate-300">
-                  <div className="flex items-center justify-between">
-                    <span>Equities</span>
-                    <span>64%</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span>Crypto</span>
-                    <span>18%</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span>Cash</span>
-                    <span>18%</span>
-                  </div>
-                </div>
+            <div className="mt-8 border border-[#262a22] bg-[#0e100d] px-4 py-5 sm:px-6">
+              <TradingChart />
+              <div className="flex justify-between border-t border-[#20241d] pt-3 font-mono text-[10px] uppercase tracking-[0.16em] text-[#62675b]">
+                <span>09:15</span>
+                <span>11:00</span>
+                <span>13:00</span>
+                <span>15:30</span>
               </div>
             </div>
           </div>
 
-          <div className="rounded-[1.75rem] border border-white/10 bg-slate-950/80 p-5 shadow-xl shadow-slate-950/20">
-            <div className="mb-5 flex items-center justify-between gap-4">
+          <aside className="border-t border-[#262a22] py-10 lg:border-l lg:border-t-0 lg:pl-10">
+            <p className="terminal-label">Sample analysis</p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f2eee3]">
+              Signal snapshot
+            </h2>
+            <dl className="mt-7 divide-y divide-[#20241d] border-y border-[#262a22]">
+              {panelMetrics.map((metric) => (
+                <div key={metric.label} className="flex items-baseline justify-between gap-5 py-4">
+                  <dt className="text-sm text-[#83887a]">{metric.label}</dt>
+                  <dd className="terminal-number text-right text-lg text-[#f2eee3]">
+                    {metric.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-7 border-l-2 border-[#e8b34b] pl-4 text-sm leading-6 text-[#a9a698]">
+              Static demo analysis only. No live model, order flow or
+              personalised recommendation is connected.
+            </p>
+          </aside>
+        </section>
+
+        <section className="grid gap-10 pt-10 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="text-sm uppercase tracking-[0.26em] text-slate-400">Sample recent analysis</p>
-                <h4 className="mt-2 text-xl font-semibold text-white">Illustrative signals & confidence</h4>
+                <p className="terminal-label">Sample recent analysis</p>
+                <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f2eee3]">
+                  Signals and confidence
+                </h2>
               </div>
-              <button disabled title="Demo control — not connected yet" className="rounded-3xl border border-white/10 bg-slate-900 px-4 py-2 text-sm text-slate-300 transition hover:bg-slate-800">Export</button>
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#62675b]">
+                Illustrative only
+              </p>
             </div>
-            <div className="overflow-x-auto rounded-3xl bg-slate-900/70 text-sm text-slate-300">
-              <div className="grid min-w-[560px] grid-cols-[1fr_1fr_1fr_0.9fr] gap-4 border-b border-white/10 px-4 py-3 text-slate-400">
-                <span>Symbol</span>
-                <span>Signal</span>
-                <span>Confidence</span>
-                <span>Status</span>
-              </div>
-              {positions.map((position) => (
-                <div key={position.symbol} className="grid min-w-[560px] grid-cols-[1fr_1fr_1fr_0.9fr] gap-4 px-4 py-4 transition hover:bg-white/5">
-                  <span className="font-semibold text-white">{position.symbol}</span>
-                  <span>{position.signal}</span>
-                  <span>{position.confidence}</span>
-                  <span className="text-sky-300">{position.status}</span>
+
+            <div className="mt-6 overflow-x-auto">
+              <table className="w-full min-w-[640px] text-left text-sm">
+                <thead>
+                  <tr className="border-y border-[#262a22] font-mono text-[10px] uppercase tracking-[0.16em] text-[#777c6e]">
+                    <th className="py-3 pr-6 font-medium">Symbol</th>
+                    <th className="px-6 py-3 font-medium">Signal</th>
+                    <th className="px-6 py-3 font-medium">Confidence</th>
+                    <th className="py-3 pl-6 text-right font-medium">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {positions.map((position) => (
+                    <tr
+                      key={position.symbol}
+                      className="border-b border-[#1d201a] transition-colors hover:bg-[#10120e]"
+                    >
+                      <td className="py-5 pr-6 font-mono font-semibold text-[#f2eee3]">
+                        {position.symbol}
+                      </td>
+                      <td className="px-6 py-5 text-[#d8d2c4]">{position.signal}</td>
+                      <td className="terminal-number px-6 py-5 text-[#b8b3a6]">
+                        {position.confidence}
+                      </td>
+                      <td className="py-5 pl-6 text-right font-mono text-[#e8b34b]">
+                        {position.status}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <aside className="border-t border-[#262a22] pt-10 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+            <p className="terminal-label">Sample allocation</p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f2eee3]">
+              Exposure
+            </h2>
+            <div className="mt-7 space-y-6">
+              {allocation.map((item) => (
+                <div key={item.label}>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <span className="text-sm text-[#d8d2c4]">{item.label}</span>
+                    <span className="terminal-number text-sm text-[#ece8df]">{item.value}</span>
+                  </div>
+                  <div className="mt-2 h-px bg-[#262a22]">
+                    <div className="h-px bg-[#e8b34b]" style={{ width: item.width }} />
+                  </div>
                 </div>
               ))}
             </div>
-          </div>
-        </main>
-
-        <div className="min-w-0 rounded-[1.75rem] border border-white/10 bg-slate-950/80 p-5 shadow-xl shadow-slate-950/20 lg:col-span-2 2xl:col-span-1">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-sm uppercase tracking-[0.26em] text-slate-400">Snapshot</p>
-              <p className="mt-2 text-lg font-semibold text-white">Analytics at a glance</p>
-            </div>
-            <button disabled title="Demo control — not connected yet" className="rounded-3xl bg-slate-900 px-3 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-sky-300">Today</button>
-          </div>
-          <div className="mt-6 space-y-4">
-            <div className="rounded-3xl bg-white/5 p-4">
-              <p className="text-sm text-slate-400">Portfolio Exposure</p>
-              <p className="mt-3 text-2xl font-semibold text-white">64% Equities</p>
-            </div>
-            <div className="rounded-3xl bg-white/5 p-4">
-              <p className="text-sm text-slate-400">AI Confidence</p>
-              <p className="mt-3 text-2xl font-semibold text-white">92%</p>
-            </div>
-            <div className="rounded-3xl bg-white/5 p-4">
-              <p className="text-sm text-slate-400">Sentiment</p>
-              <p className="mt-3 text-2xl font-semibold text-white">Bullish</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </motion.section>
+            <p className="mt-8 text-sm leading-6 text-[#83887a]">
+              Allocation is sample account data for product demonstration,
+              not a brokerage balance.
+            </p>
+          </aside>
+        </section>
+      </main>
+    </div>
   );
 }

@@ -1,11 +1,11 @@
 'use client';
 
-import { BrainCircuit, CheckCircle2, History, Lock, RefreshCw, Send, Share2, Sparkles, TerminalSquare } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, CheckCircle2, History, Lock, Send } from 'lucide-react';
 
 const sessions = [
-  { title: 'NVIDIA VS AMD ALPHA', time: '2m ago', active: true },
-  { title: 'CRYPTO LIQUIDITY ANALYSIS', time: '1h ago', active: false },
-  { title: 'FED MINUTES IMPACT', time: 'Yesterday', active: false },
+  { title: 'NVIDIA vs AMD alpha', time: '2m ago', active: true },
+  { title: 'Crypto liquidity analysis', time: '1h ago', active: false },
+  { title: 'Fed minutes impact', time: 'Yesterday', active: false },
 ];
 
 const marketVitals = [
@@ -14,203 +14,281 @@ const marketVitals = [
   { label: 'VIX', value: '-2.05%', positive: false },
 ];
 
-function SidebarItem({ title, time, active }: { title: string; time: string; active: boolean }) {
-  return (
-    <div className={`cursor-pointer rounded-[12px] border p-3 transition ${active ? 'border-[#4edea3]/40 bg-[#1b1f23]' : 'border-transparent bg-transparent hover:bg-[#1a1d21]'}`}>
-      <p className={`text-[11px] font-semibold uppercase tracking-[0.2em] ${active ? 'text-[#4edea3]' : 'text-[#e5e2e1]'}`}>{title}</p>
-      <p className="mt-1 text-xs text-[#8f9397]">{time}</p>
-    </div>
-  );
-}
+const strengthScores = [
+  { label: 'NVIDIA (NVDA)', value: '88.4', width: '88.4%', tone: 'bg-[#e8b34b]', text: 'text-[#e8b34b]' },
+  { label: 'AMD (AMD)', value: '64.1', width: '64.1%', tone: 'bg-[#d97757]', text: 'text-[#d97757]' },
+];
 
-function MetricRow({ label, value, positive }: { label: string; value: string; positive: boolean }) {
+function SessionRow({
+  title,
+  time,
+  active,
+}: {
+  title: string;
+  time: string;
+  active: boolean;
+}) {
   return (
-    <div className="flex items-center justify-between rounded-[14px] border border-[#2b2b2b] bg-[#171a1e] p-3 text-sm">
-      <span className="text-[#e5e2e1]">{label}</span>
-      <span className={positive ? 'text-[#4edea3]' : 'text-[#ffb4ab]'}>{value}</span>
+    <div
+      className={`border-l-2 px-4 py-3.5 ${
+        active ? 'border-[#e8b34b] bg-[#12150f]' : 'border-[#262a22] bg-transparent'
+      }`}
+    >
+      <p className={`text-sm font-medium leading-5 ${active ? 'text-[#f2eee3]' : 'text-[#b8b3a6]'}`}>
+        {title}
+      </p>
+      <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#62675b]">
+        {time} · Sample
+      </p>
     </div>
   );
 }
 
 export function WorkspaceScreen() {
   return (
-    <div className="flex min-h-[calc(100vh-8rem)] flex-col overflow-hidden bg-[#0f1113] text-[#e5e2e1]">
-      <div className="flex flex-1 overflow-hidden">
-        <aside className="hidden w-72 flex-col border-r border-[#262626] bg-[#121417] p-4 lg:flex">
+    <div className="bg-[#0b0c0a] text-[#ece8df]">
+      <main className="mx-auto max-w-[1440px] px-4 pb-16 pt-8 sm:px-6 lg:px-10 lg:pt-12">
+        <section className="grid gap-8 border-b border-[#262a22] pb-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-end">
           <div>
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#8f9397]">Sessions</h2>
-              <button disabled title="Demo control — not connected yet" className="rounded-full border border-[#2b2b2b] p-1.5 text-[#8f9397] transition hover:text-white" aria-label="Create new session">
-                <Sparkles className="h-4 w-4" />
-              </button>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <p className="terminal-label">Workspace</p>
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#e8b34b]">
+                Sample research session
+              </span>
             </div>
-            <div className="space-y-2">
+            <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.045em] text-[#f2eee3] sm:text-6xl">
+              Ask better
+              <span className="block text-[#777c6e]">questions.</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-[15px] leading-7 text-[#a9a698]">
+              This is a static example of a research session. The workspace
+              model, saved sessions and command input are not connected yet.
+            </p>
+          </div>
+
+          <div className="border-l border-[#262a22] pl-5 sm:pl-7">
+            <p className="terminal-label">Session status</p>
+            <p className="mt-3 text-3xl font-semibold tracking-[-0.035em] text-[#f2eee3] sm:text-4xl">
+              Demo only
+            </p>
+            <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5">
+              <div>
+                <dt className="terminal-label">Model</dt>
+                <dd className="mt-1.5 text-sm text-[#ece8df]">Not connected</dd>
+              </div>
+              <div>
+                <dt className="terminal-label">Saved sessions</dt>
+                <dd className="mt-1.5 text-sm text-[#ece8df]">Sample list</dd>
+              </div>
+              <div>
+                <dt className="terminal-label">Live data</dt>
+                <dd className="mt-1.5 text-sm text-[#e8b34b]">Portfolio lookup</dd>
+              </div>
+              <div>
+                <dt className="terminal-label">Execution</dt>
+                <dd className="mt-1.5 text-sm text-[#ece8df]">Disabled</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
+        <section className="grid gap-10 py-10 xl:grid-cols-[280px_minmax(0,1fr)_300px]">
+          <aside className="min-w-0">
+            <div className="flex items-end justify-between gap-4">
+              <div>
+                <p className="terminal-label">Sessions</p>
+                <h2 className="mt-2 text-xl font-semibold tracking-[-0.025em] text-[#f2eee3]">
+                  Sample history
+                </h2>
+              </div>
+              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#62675b]">
+                Static
+              </span>
+            </div>
+            <div className="mt-6 divide-y divide-[#1d201a] border-y border-[#262a22]">
               {sessions.map((session) => (
-                <SidebarItem key={session.title} title={session.title} time={session.time} active={session.active} />
+                <SessionRow key={session.title} {...session} />
               ))}
             </div>
-          </div>
-
-          <div className="mt-auto rounded-[16px] border border-[#2b2b2b] bg-[#171a1e] p-4">
-            <div className="mb-2 flex items-center gap-2 text-[#4edea3]">
-              <BrainCircuit className="h-4 w-4" />
-              <span className="text-sm font-semibold">Demo session status</span>
+            <div className="mt-7 border-l-2 border-[#e8b34b] pl-4">
+              <p className="text-sm font-medium text-[#f2eee3]">No live model is running</p>
+              <p className="mt-2 text-sm leading-6 text-[#83887a]">
+                Session names and timestamps are sample content until user
+                accounts and saved research are connected.
+              </p>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-[#2b2b2b]">
-              <div className="h-full w-[80%] bg-[#4edea3]" />
-            </div>
-            <p className="mt-2 text-xs leading-6 text-[#8f9397]">Static sample session — no live model is running</p>
-          </div>
-        </aside>
+          </aside>
 
-        <section className="relative flex flex-1 flex-col bg-[#0f1113]">
-          <div className="z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[#262626] bg-[#121417]/95 px-4 py-4 sm:px-6">
-            <div className="flex items-center gap-3">
-              <div className="h-2.5 w-2.5 rounded-full bg-[#4edea3] animate-pulse" />
+          <article className="min-w-0 border-t border-[#262a22] pt-10 xl:border-l xl:border-t-0 xl:pl-10 xl:pt-0">
+            <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <h1 className="text-lg font-semibold text-white">GPU Sector Divergence Report</h1>
-                <p className="text-xs uppercase tracking-[0.25em] text-[#8f9397]">High Priority</p>
+                <p className="terminal-label">Sample report</p>
+                <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f2eee3] sm:text-3xl">
+                  GPU sector divergence
+                </h2>
               </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <button disabled title="Demo control — not connected yet" className="flex cursor-not-allowed items-center gap-2 rounded-full border border-[#2b2b2b] px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8f9397] opacity-60" type="button">
-                <Share2 className="h-4 w-4" />
-                Export
-              </button>
-              <button disabled title="Demo control — not connected yet" className="flex cursor-not-allowed items-center gap-2 rounded-full bg-[#4edea3]/40 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#003824] opacity-60" type="button">
-                <RefreshCw className="h-4 w-4" />
-                Re-calculate
-              </button>
-            </div>
-          </div>
-
-          <div className="flex-1 overflow-y-auto px-4 pb-40 pt-6 sm:px-6 md:pb-32">
-            <div className="ml-auto max-w-2xl">
-              <div className="rounded-[16px] rounded-tr-none border border-[#2b2b2b] bg-[#171a1e] p-4">
-                <p className="text-sm leading-7 text-[#e5e2e1] italic">“Compare NVIDIA (NVDA) vs AMD technical strength and identify immediate divergence risk for the next trading window.”</p>
-              </div>
-              <p className="mt-2 text-right text-[11px] uppercase tracking-[0.25em] text-[#8f9397]">Sent at 10:42:01 AM</p>
+              <span className="border border-[#343a2e] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#b8b3a6]">
+                High priority · Sample
+              </span>
             </div>
 
-            <div className="mr-auto mt-6 max-w-4xl">
-              <div className="mb-3 flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#00f0ff]/15 text-[#00f0ff]">
-                  <BrainCircuit className="h-4 w-4" />
-                </div>
-                <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#4edea3]">Sample StockSense response</span>
-              </div>
+            <blockquote className="mt-8 border-l-2 border-[#343a2e] pl-5 text-[15px] italic leading-7 text-[#d8d2c4]">
+              “Compare NVIDIA (NVDA) vs AMD technical strength and identify
+              immediate divergence risk for the next trading window.”
+              <footer className="mt-3 font-mono text-[10px] not-italic uppercase tracking-[0.16em] text-[#62675b]">
+                Sample prompt · 10:42 AM
+              </footer>
+            </blockquote>
 
-              <div className="glass-surface rounded-[20px] p-5 sm:p-6">
-                <p className="text-base leading-8 text-[#e5e2e1]">
-                  Sample analysis only. This static response did not process live order flow, RSI divergence, or call-put ratios. NVDA maintains dominant institutional accumulation, whereas AMD is exhibiting early-stage exhaustion patterns on the 4H timeframe.
-                </p>
+            <div className="mt-9 border border-[#262a22] bg-[#0e100d] p-5 sm:p-7">
+              <p className="terminal-label text-[#e8b34b]">Sample StockSense response</p>
+              <p className="mt-4 text-[15px] leading-7 text-[#d8d2c4]">
+                Sample analysis only. This static response did not process
+                live order flow, RSI divergence, or call-put ratios. NVDA
+                maintains dominant institutional accumulation, whereas AMD is
+                exhibiting early-stage exhaustion patterns on the 4H timeframe.
+              </p>
 
-                <div className="mt-6 grid gap-4 md:grid-cols-2">
-                  <div className="rounded-[16px] border border-[#2b2b2b] bg-[#0f1113] p-4">
-                    <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#8f9397]">Strength Scores (0-100)</h3>
-                    <div className="space-y-3">
-                      <div>
-                        <div className="mb-1 flex items-center justify-between text-sm text-[#e5e2e1]">
-                          <span>NVIDIA (NVDA)</span>
-                          <span className="text-[#4edea3]">88.4</span>
+              <div className="mt-8 grid gap-8 border-t border-[#20241d] pt-7 md:grid-cols-2">
+                <div>
+                  <p className="terminal-label">Strength scores · 0–100</p>
+                  <div className="mt-5 space-y-6">
+                    {strengthScores.map((score) => (
+                      <div key={score.label}>
+                        <div className="flex items-baseline justify-between gap-4">
+                          <span className="text-sm text-[#d8d2c4]">{score.label}</span>
+                          <span className={`terminal-number text-sm ${score.text}`}>
+                            {score.value}
+                          </span>
                         </div>
-                        <div className="h-1.5 overflow-hidden rounded-full bg-[#2b2b2b]">
-                          <div className="h-full w-[88.4%] bg-[#4edea3]" />
-                        </div>
-                      </div>
-                      <div>
-                        <div className="mb-1 flex items-center justify-between text-sm text-[#e5e2e1]">
-                          <span>AMD (AMD)</span>
-                          <span className="text-[#ffb4ab]">64.1</span>
-                        </div>
-                        <div className="h-1.5 overflow-hidden rounded-full bg-[#2b2b2b]">
-                          <div className="h-full w-[64.1%] bg-[#ffb4ab]" />
+                        <div className="mt-2 h-px bg-[#262a22]">
+                          <div className={`h-px ${score.tone}`} style={{ width: score.width }} />
                         </div>
                       </div>
-                    </div>
-                  </div>
-
-                  <div className="rounded-[16px] border border-[#2b2b2b] bg-[#0f1113] p-4">
-                    <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#8f9397]">Divergence Risk</h3>
-                    <div className="flex min-h-[120px] items-center justify-center rounded-[14px] border border-[#2b2b2b] bg-[#111418]">
-                      <div className="text-center">
-                        <p className="text-4xl font-semibold tracking-tight text-[#4edea3]">7.2<span className="text-sm text-[#8f9397]">/10</span></p>
-                        <p className="mt-2 text-[11px] uppercase tracking-[0.25em] text-[#8f9397]">Systemic Correlation Break</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-6 overflow-hidden rounded-[16px] border border-[#2b2b2b] bg-[#0f1113]">
-                  <div className="border-b border-[#2b2b2b] px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#8f9397]">Volatility Overlay [NVDA:AMD]</div>
-                  <div className="flex h-48 items-end gap-1 px-3 pb-3">
-                    {[30, 40, 20, 50, 35, 45].map((height, index) => (
-                      <div key={`${height}-${index}`} className={`flex-1 rounded-t-[8px] ${index % 2 === 0 ? 'bg-[#4edea3]/30' : 'bg-[#ffb4ab]/25'}`} style={{ height: `${height}%` }} />
                     ))}
                   </div>
                 </div>
 
-                <div className="mt-6 flex flex-wrap gap-6 border-t border-[#2b2b2b] pt-4 text-sm text-[#e5e2e1]">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[#4edea3]" />
-                    <span>Sample signal</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <History className="h-4 w-4 text-[#8f9397]" />
-                    <span>Static demo data</span>
-                  </div>
+                <div className="border-t border-[#20241d] pt-7 md:border-l md:border-t-0 md:pl-8 md:pt-0">
+                  <p className="terminal-label">Divergence risk</p>
+                  <p className="terminal-number mt-4 text-5xl font-medium text-[#f2eee3]">
+                    7.2<span className="text-lg text-[#62675b]">/10</span>
+                  </p>
+                  <p className="mt-3 text-sm leading-6 text-[#83887a]">
+                    Sample correlation-break score. It is not calculated from
+                    live market data.
+                  </p>
                 </div>
               </div>
+
+              <div className="mt-8 border-t border-[#20241d] pt-7">
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <p className="terminal-label">Volatility overlay · NVDA / AMD</p>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#62675b]">
+                    Sample bars
+                  </p>
+                </div>
+                <div className="mt-5 flex h-44 items-end gap-2 border-b border-[#262a22]">
+                  {[30, 40, 20, 50, 35, 45, 28, 52, 38, 58, 44, 64].map((height, index) => (
+                    <div
+                      key={`${height}-${index}`}
+                      className={`flex-1 ${index % 2 === 0 ? 'bg-[#e8b34b]/55' : 'bg-[#d97757]/45'}`}
+                      style={{ height: `${height}%` }}
+                    />
+                  ))}
+                </div>
+                <div className="flex justify-between pt-3 font-mono text-[10px] uppercase tracking-[0.16em] text-[#62675b]">
+                  <span>Open</span>
+                  <span>Mid-session</span>
+                  <span>Close</span>
+                </div>
+              </div>
+
+              <div className="mt-7 flex flex-wrap gap-x-7 gap-y-3 border-t border-[#20241d] pt-5 text-sm text-[#b8b3a6]">
+                <span className="inline-flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-[#e8b34b]" />
+                  Sample signal
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <History className="h-4 w-4 text-[#83887a]" />
+                  Static demo data
+                </span>
+              </div>
             </div>
 
-            <div className="mt-6 rounded-[16px] border border-[#2b2b2b] bg-[#121417]/80 p-4 sm:p-5">
+            <div className="mt-6 border border-[#262a22] bg-[#080907] px-4 py-4">
               <div className="flex items-center gap-3">
-                <span className="text-[#4edea3]">$</span>
-                <span className="text-sm text-[#8f9397]">Awaiting additional parameters for sector-wide deep dive...</span>
+                <span className="hidden shrink-0 font-mono text-[10px] uppercase tracking-[0.18em] text-[#e8b34b] sm:inline">
+                  StockSense CLI &gt;
+                </span>
+                <input
+                  disabled
+                  className="min-w-0 flex-1 cursor-not-allowed bg-transparent font-mono text-sm text-[#ece8df] outline-none placeholder:text-[#62675b]"
+                  placeholder="Workspace AI is not connected yet"
+                  aria-label="Workspace command"
+                />
+                <button
+                  disabled
+                  title="Demo control — not connected yet"
+                  className="shrink-0 cursor-not-allowed border border-[#262a22] p-2 text-[#62675b] opacity-60"
+                  aria-label="Send command"
+                  type="button"
+                >
+                  <Send className="h-4 w-4" />
+                </button>
               </div>
             </div>
-          </div>
+          </article>
 
-          <div className="border-t border-[#262626] bg-[#121417]/90 p-4 sm:p-5">
-            <div className="glow-green flex items-center gap-3 rounded-[16px] border border-[#2b2b2b] bg-[#171a1e] px-4 py-3 transition focus-within:border-[#4edea3]">
-              <span className="hidden shrink-0 text-sm font-semibold uppercase tracking-[0.2em] text-[#4edea3] sm:inline">STOCK_SENSE_CLI &gt;</span>
-              <input disabled className="min-w-0 flex-1 cursor-not-allowed bg-transparent text-sm text-[#e5e2e1] outline-none placeholder:text-[#7b7f83]" placeholder="Workspace AI is not connected yet" aria-label="Workspace command" />
-              <button disabled title="Demo control — not connected yet" className="rounded-full border border-[#2b2b2b] p-2 text-[#8f9397] transition hover:text-white" aria-label="Send command">
-                <Send className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <aside className="hidden w-80 flex-col border-l border-[#262626] bg-[#121417] p-4 xl:flex">
-          <div>
-            <h2 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#8f9397]">Market Vitals</h2>
-            <div className="space-y-3">
+          <aside className="min-w-0 border-t border-[#262a22] pt-10 xl:border-l xl:border-t-0 xl:pl-10 xl:pt-0">
+            <p className="terminal-label">Sample market vitals</p>
+            <h2 className="mt-2 text-xl font-semibold tracking-[-0.025em] text-[#f2eee3]">
+              Index snapshot
+            </h2>
+            <dl className="mt-6 divide-y divide-[#20241d] border-y border-[#262a22]">
               {marketVitals.map((item) => (
-                <MetricRow key={item.label} label={item.label} value={item.value} positive={item.positive} />
+                <div key={item.label} className="flex items-center justify-between gap-4 py-4">
+                  <dt className="text-sm text-[#d8d2c4]">{item.label}</dt>
+                  <dd
+                    className={`inline-flex items-center gap-1 font-mono text-sm ${
+                      item.positive ? 'text-[#9bc53d]' : 'text-[#d97757]'
+                    }`}
+                  >
+                    {item.positive ? (
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    ) : (
+                      <ArrowDownRight className="h-3.5 w-3.5" />
+                    )}
+                    {item.value}
+                  </dd>
+                </div>
               ))}
-            </div>
-          </div>
+            </dl>
 
-          <div className="mt-6">
-            <h2 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#8f9397]">Neural Activity</h2>
-            <div className="flex min-h-[140px] items-center justify-center rounded-[16px] border border-[#2b2b2b] bg-[#171a1e]">
-              <div className="text-center">
-                <p className="text-3xl font-semibold text-white">1.2 PFlops</p>
-                <p className="mt-2 text-[11px] uppercase tracking-[0.25em] text-[#4edea3]">Demo metric</p>
-              </div>
+            <div className="mt-8">
+              <p className="terminal-label">Model status</p>
+              <p className="mt-3 text-2xl font-semibold tracking-[-0.03em] text-[#f2eee3]">
+                Not connected
+              </p>
+              <p className="mt-3 text-sm leading-6 text-[#83887a]">
+                No neural activity, live inference or secure execution
+                environment is running in this demo.
+              </p>
             </div>
-          </div>
 
-          <div className="mt-auto rounded-[16px] border border-[#2b2b2b] bg-[#171a1e] p-4">
-            <div className="mb-2 flex items-center gap-2 text-[#4edea3]">
-              <Lock className="h-4 w-4" />
-              <span className="text-[11px] font-semibold uppercase tracking-[0.25em]">Demo workspace</span>
+            <div className="mt-8 border-l-2 border-[#e8b34b] pl-4">
+              <p className="inline-flex items-center gap-2 text-sm font-medium text-[#f2eee3]">
+                <Lock className="h-4 w-4 text-[#e8b34b]" />
+                Demo workspace
+              </p>
+              <p className="mt-2 text-sm leading-6 text-[#83887a]">
+                Nothing entered here is saved or sent. The command field is
+                disabled until the workspace backend exists.
+              </p>
             </div>
-            <p className="text-xs leading-6 text-[#8f9397]">No live analysis, local encryption, or secure execution environment is connected.</p>
-          </div>
-        </aside>
-      </div>
+          </aside>
+        </section>
+      </main>
     </div>
   );
 }

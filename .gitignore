@@ -5,3 +5,11 @@ out
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Environment files may contain API keys. Keep only the documented template.
+.env
+.env.*
+!.env.example
+
+# Generated TypeScript build metadata
+*.tsbuildinfo

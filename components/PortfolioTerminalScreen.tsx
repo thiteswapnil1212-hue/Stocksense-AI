@@ -1,18 +1,7 @@
 'use client';
 
-import {
-  AlertTriangle,
-  BarChart3,
-  Circle,
-  Download,
-  SlidersHorizontal,
-  ShieldCheck,
-  Sparkles,
-  TrendingUp,
-} from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { StockSearchPanel } from './StockSearchPanel';
-
-const navItems = ['Dashboard', 'Analytics', 'Terminal'];
 
 const holdings = [
   {
@@ -20,234 +9,220 @@ const holdings = [
     name: 'NVIDIA Corporation',
     price: '$875.28',
     change: '+3.82%',
-    changeTone: 'text-[#4edea3]',
+    positive: true,
     weight: '15.4%',
     marketValue: '$1,977,807.30',
-    initials: 'N',
-    initialsTone: 'bg-[#4edea3]/20 text-[#4edea3]',
   },
   {
     symbol: 'TSLA',
     name: 'Tesla Inc.',
     price: '$171.05',
     change: '-1.14%',
-    changeTone: 'text-[#ffb4ab]',
+    positive: false,
     weight: '8.2%',
     marketValue: '$1,053,118.17',
-    initials: 'T',
-    initialsTone: 'bg-[#ffb4ab]/20 text-[#ffb4ab]',
   },
   {
     symbol: 'AMZN',
     name: 'Amazon.com Inc.',
     price: '$180.38',
     change: '+0.45%',
-    changeTone: 'text-[#4edea3]',
+    positive: true,
     weight: '12.1%',
     marketValue: '$1,553,991.45',
-    initials: 'A',
-    initialsTone: 'bg-white/10 text-[#c7c7c7]',
   },
 ];
 
 const riskBuckets = [
-  { label: 'Tech Growth', value: '42.5%', width: '42.5%', tone: 'bg-[#4edea3]' },
-  { label: 'Energy', value: '18.2%', width: '18.2%', tone: 'bg-[#e5e2e1]' },
-  { label: 'Cash/Equiv', value: '24.1%', width: '24.1%', tone: 'bg-[#849495]' },
+  { label: 'Tech growth', value: '42.5%', width: '42.5%' },
+  { label: 'Energy', value: '18.2%', width: '18.2%' },
+  { label: 'Cash / equivalents', value: '24.1%', width: '24.1%' },
+];
+
+const accountStats = [
+  { label: 'Daily P&L', value: '+$301,522.18', tone: 'text-[#9bc53d]' },
+  { label: 'Buying power', value: '$3,104,229.00', tone: 'text-[#ece8df]' },
+  { label: 'Margin requirement', value: '12.5%', tone: 'text-[#ece8df]' },
+  { label: 'Sharpe ratio', value: '2.84', tone: 'text-[#ece8df]' },
 ];
 
 export function PortfolioTerminalScreen() {
   return (
-    <div className="bg-[#0a0a0a] text-[#e5e2e1]">
-
-      <main className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 lg:px-8 lg:pt-8">
-        <section className="mb-6 grid gap-6 lg:grid-cols-12">
-          <div className="glass-surface relative flex min-h-[240px] flex-col justify-between overflow-hidden rounded-[20px] p-6 lg:col-span-7">
-            <div className="absolute right-4 top-4">
-              <div className="flex items-center gap-2 rounded-full border border-[#2b2b2b] bg-[#171717]/80 px-3 py-1">
-                <Circle className="h-3.5 w-3.5 fill-[#4edea3] text-[#4edea3] pulse-green" />
-                <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#4edea3]">Sample portfolio data</span>
-              </div>
+    <div className="bg-[#0b0c0a] text-[#ece8df]">
+      <main className="mx-auto max-w-[1440px] px-4 pb-16 pt-8 sm:px-6 lg:px-10 lg:pt-12">
+        <section className="grid gap-8 border-b border-[#262a22] pb-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-end">
+          <div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <p className="terminal-label">Portfolio</p>
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#e8b34b]">
+                Sample account
+              </span>
             </div>
+            <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.045em] text-[#f2eee3] sm:text-6xl">
+              Research first.
+              <span className="block text-[#777c6e]">Noise later.</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-[15px] leading-7 text-[#a9a698]">
+              Live company data sits at the top. The account below is sample
+              data until brokerage and user accounts are connected.
+            </p>
+          </div>
 
-            <div>
-              <p className="mb-2 text-sm font-semibold uppercase tracking-[0.25em] text-[#8f9397]">Net Liquidation Value</p>
-              <div className="flex flex-wrap items-baseline gap-4">
-                <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-[2.8rem]">
-                  $12,842,904.52
-                </h1>
-                <span className="inline-flex items-center gap-1 text-lg font-semibold text-[#4edea3]">
-                  <TrendingUp className="h-5 w-5" />
-                  +2.41%
+          <div className="border-l border-[#262a22] pl-5 sm:pl-7">
+            <p className="terminal-label">Net liquidation value</p>
+            <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-2">
+              <p className="terminal-number text-4xl font-medium text-[#f2eee3] sm:text-5xl">
+                $12,842,904.52
+              </p>
+              <span className="inline-flex items-center gap-1 font-mono text-sm text-[#9bc53d]">
+                <ArrowUpRight className="h-4 w-4" />
+                2.41%
+              </span>
+            </div>
+            <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5">
+              {accountStats.map((stat) => (
+                <div key={stat.label}>
+                  <dt className="terminal-label">{stat.label}</dt>
+                  <dd className={`terminal-number mt-1.5 text-sm ${stat.tone}`}>
+                    {stat.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        <section className="border-b border-[#262a22] py-10">
+          <StockSearchPanel />
+        </section>
+
+        <section className="grid border-b border-[#262a22] lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="py-10 lg:pr-10">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="terminal-label">Sample performance</p>
+                <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f2eee3]">
+                  Portfolio vs S&amp;P 500
+                </h2>
+              </div>
+              <div className="flex gap-5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#83887a]">
+                <span className="flex items-center gap-2">
+                  <span className="h-px w-5 bg-[#e8b34b]" /> Portfolio
+                </span>
+                <span className="flex items-center gap-2">
+                  <span className="h-px w-5 bg-[#62675b]" /> S&amp;P 500
                 </span>
               </div>
             </div>
 
-            <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:gap-8">
-              <div className="flex flex-col">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#8f9397]">Daily P&amp;L</span>
-                <span className="mt-1 text-sm font-semibold text-[#4edea3]">+$301,522.18</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#8f9397]">Buying Power</span>
-                <span className="mt-1 text-sm font-semibold text-white">$3,104,229.00</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#8f9397]">Margin Req</span>
-                <span className="mt-1 text-sm font-semibold text-white">12.5%</span>
-              </div>
+            <svg
+              className="mt-8 h-64 w-full"
+              viewBox="0 0 1000 240"
+              preserveAspectRatio="none"
+              aria-label="Sample portfolio performance chart"
+            >
+              {[40, 90, 140, 190].map((y) => (
+                <line key={y} x1="0" x2="1000" y1={y} y2={y} stroke="#20241d" strokeWidth="1" />
+              ))}
+              <path
+                d="M0 190 L100 178 L200 198 L300 150 L400 160 L500 112 L600 124 L700 72 L800 84 L900 42 L1000 52"
+                fill="none"
+                stroke="#e8b34b"
+                strokeWidth="2.5"
+              />
+              <path
+                d="M0 202 L100 194 L200 198 L300 178 L400 184 L500 156 L600 162 L700 136 L800 142 L900 122 L1000 126"
+                fill="none"
+                stroke="#62675b"
+                strokeDasharray="5 6"
+                strokeWidth="1.5"
+              />
+            </svg>
+            <div className="flex justify-between border-t border-[#20241d] pt-3 font-mono text-[10px] uppercase tracking-[0.16em] text-[#62675b]">
+              <span>Jan</span>
+              <span>Mar</span>
+              <span>May</span>
+              <span>Jul</span>
+              <span>Sep</span>
+              <span>Nov</span>
             </div>
           </div>
 
-          <div className="glass-surface flex flex-col gap-4 rounded-[20px] border border-[#00f0ff]/20 p-6 lg:col-span-5">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-[#00f0ff]" />
-                <h2 className="text-lg font-semibold text-white">Portfolio Skew AI</h2>
-              </div>
-              <span className="rounded-full border border-[#00f0ff]/20 bg-[#00f0ff]/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#00f0ff]">
-                Sample advisory
-              </span>
-            </div>
-
-            <p className="text-sm leading-7 text-[#cfcfcf]">
-              Sample analysis flags concentration risk in{' '}
-              <span className="font-semibold text-[#4edea3]">Technology (42%)</span>. Your portfolio skews toward high-beta growth assets. Suggested hedge: increase exposure to defensive industrials or SPY puts.
-            </p>
-
-            <div className="mt-auto flex flex-col gap-3 sm:flex-row">
-              <button disabled title="Demo control — not connected yet" type="button" className="flex-1 rounded-full border border-[#00f0ff]/50 px-4 py-2 text-sm font-semibold uppercase tracking-[0.2em] text-[#00f0ff] transition hover:bg-[#00f0ff]/10 active:scale-95">
-                Hedge unavailable
-              </button>
-              <button disabled title="Demo control — not connected yet" type="button" className="rounded-full border border-[#2b2b2b] px-4 py-2 text-sm font-semibold uppercase tracking-[0.2em] text-[#8f9397] transition hover:text-white active:scale-95">
-                Dismiss
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <section className="mb-6 grid gap-6 lg:grid-cols-12">
-          <div className="glass-surface rounded-[20px] p-6 lg:col-span-8">
-            <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <h3 className="text-lg font-semibold text-white">Performance Benchmark</h3>
-              <div className="flex flex-wrap items-center gap-4">
-                <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#00f0ff]" />
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#8f9397]">Portfolio</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#849495]" />
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#8f9397]">S&amp;P 500</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-[16px] border border-[#2b2b2b] bg-[#121212]/70 p-3">
-              <svg className="h-56 w-full" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-label="Portfolio performance chart">
-                <defs>
-                  <linearGradient id="portfolio-fill" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#00f0ff" stopOpacity="0.35" />
-                    <stop offset="100%" stopColor="#00f0ff" stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-                <path d="M0 80 L100 75 L200 85 L300 60 L400 65 L500 40 L600 45 L700 20 L800 25 L900 10 L1000 15 L1000 100 L0 100 Z" fill="url(#portfolio-fill)" />
-                <path d="M0 80 L100 75 L200 85 L300 60 L400 65 L500 40 L600 45 L700 20 L800 25 L900 10 L1000 15" fill="none" stroke="#00f0ff" strokeWidth="2" />
-                <path d="M0 85 L100 80 L200 82 L300 75 L400 78 L500 65 L600 68 L700 55 L800 58 L900 50 L1000 52" fill="none" stroke="#849495" strokeDasharray="4 4" strokeWidth="1.5" />
-              </svg>
-              <div className="mt-4 flex justify-between border-t border-[#2b2b2b] pt-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#8f9397]">
-                <span>Jan</span>
-                <span>Mar</span>
-                <span>May</span>
-                <span>Jul</span>
-                <span>Sep</span>
-                <span>Nov</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-6 lg:col-span-4">
-            <div className="glass-surface rounded-[20px] p-6">
-              <p className="mb-4 text-sm font-semibold uppercase tracking-[0.25em] text-[#8f9397]">Risk Exposure</p>
-              <div className="space-y-4">
-                {riskBuckets.map((bucket) => (
-                  <div key={bucket.label}>
-                    <div className="mb-1 flex items-center justify-between">
-                      <span className="text-sm text-white">{bucket.label}</span>
-                      <span className="text-sm text-[#8f9397]">{bucket.value}</span>
-                    </div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-[#2b2b2b]">
-                      <div className={`h-full ${bucket.tone}`} style={{ width: bucket.width }} />
-                    </div>
+          <aside className="border-t border-[#262a22] py-10 lg:border-l lg:border-t-0 lg:pl-10">
+            <p className="terminal-label">Sample risk exposure</p>
+            <div className="mt-6 space-y-6">
+              {riskBuckets.map((bucket) => (
+                <div key={bucket.label}>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <span className="text-sm text-[#d8d2c4]">{bucket.label}</span>
+                    <span className="terminal-number text-sm text-[#ece8df]">
+                      {bucket.value}
+                    </span>
                   </div>
-                ))}
-              </div>
+                  <div className="mt-2 h-px bg-[#262a22]">
+                    <div className="h-px bg-[#e8b34b]" style={{ width: bucket.width }} />
+                  </div>
+                </div>
+              ))}
             </div>
-
-            <div className="glass-surface rounded-[20px] p-6">
-              <p className="text-sm font-semibold uppercase tracking-[0.25em] text-[#8f9397]">Sharpe Ratio</p>
-              <p className="mt-3 text-4xl font-semibold text-[#00f0ff]">2.84</p>
-              <p className="mt-2 text-sm leading-7 text-[#cfcfcf]">Systematic alpha generation +12%</p>
-            </div>
-          </div>
+            <p className="mt-8 border-l-2 border-[#e8b34b] pl-4 text-sm leading-6 text-[#a9a698]">
+              Sample note: technology concentration is 42%. This is static
+              demo analysis, not a recommendation.
+            </p>
+          </aside>
         </section>
 
-        <section className="glass-surface overflow-hidden rounded-[20px] border border-[#262626]">
-          <div className="flex flex-col gap-3 border-b border-[#2b2b2b] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5 text-[#4edea3]" />
-              <h3 className="text-lg font-semibold text-white">Asset Holdings</h3>
+        <section className="pt-10">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="terminal-label">Sample holdings</p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f2eee3]">
+                Positions
+              </h2>
             </div>
-            <div className="flex items-center gap-2">
-              <button disabled title="Demo control — not connected yet" type="button" className="rounded-full border border-[#2b2b2b] p-2 text-[#8f9397] transition hover:bg-[#171717] hover:text-white" aria-label="Filter holdings">
-                <SlidersHorizontal className="h-4 w-4" />
-              </button>
-              <button disabled title="Demo control — not connected yet" type="button" className="rounded-full border border-[#2b2b2b] p-2 text-[#8f9397] transition hover:bg-[#171717] hover:text-white" aria-label="Download holdings">
-                <Download className="h-4 w-4" />
-              </button>
-            </div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#62675b]">
+              Trading not connected
+            </p>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-left text-sm">
+          <div className="mt-6 overflow-x-auto">
+            <table className="w-full min-w-[760px] text-left text-sm">
               <thead>
-                <tr className="border-b border-[#2b2b2b] bg-[#121212]/90 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#8f9397]">
-                  <th className="px-6 py-4">Asset</th>
-                  <th className="px-6 py-4">Price</th>
-                  <th className="px-6 py-4">Change</th>
-                  <th className="px-6 py-4">Weighting</th>
-                  <th className="px-6 py-4">Market Value</th>
-                  <th className="px-6 py-4 text-right">Action</th>
+                <tr className="border-y border-[#262a22] font-mono text-[10px] uppercase tracking-[0.16em] text-[#777c6e]">
+                  <th className="py-3 pr-6 font-medium">Company</th>
+                  <th className="px-6 py-3 font-medium">Price</th>
+                  <th className="px-6 py-3 font-medium">Day</th>
+                  <th className="px-6 py-3 font-medium">Weight</th>
+                  <th className="py-3 pl-6 text-right font-medium">Market value</th>
                 </tr>
               </thead>
               <tbody>
                 {holdings.map((holding) => (
-                  <tr key={holding.symbol} className="border-b border-[#2b2b2b]/70 last:border-b-0 hover:bg-[#171717]">
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold ${holding.initialsTone}`}>
-                          {holding.initials}
-                        </div>
-                        <div>
-                          <div className="font-semibold uppercase text-white">{holding.symbol}</div>
-                          <div className="text-xs text-[#8f9397]">{holding.name}</div>
-                        </div>
-                      </div>
+                  <tr key={holding.symbol} className="border-b border-[#1d201a] transition-colors hover:bg-[#10120e]">
+                    <td className="py-5 pr-6">
+                      <span className="font-mono text-sm font-semibold text-[#f2eee3]">
+                        {holding.symbol}
+                      </span>
+                      <span className="ml-3 text-[#83887a]">{holding.name}</span>
                     </td>
-                    <td className="px-6 py-4 text-white">{holding.price}</td>
-                    <td className={`px-6 py-4 font-semibold ${holding.changeTone}`}>{holding.change}</td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-2">
-                        <span className="text-white">{holding.weight}</span>
-                        <div className="h-1.5 min-w-[70px] flex-1 overflow-hidden rounded-full bg-[#2b2b2b]">
-                          <div className="h-full w-[50%] bg-[#00f0ff]" style={{ width: holding.weight }} />
-                        </div>
-                      </div>
+                    <td className="terminal-number px-6 py-5 text-[#ece8df]">
+                      {holding.price}
                     </td>
-                    <td className="px-6 py-4 text-white">{holding.marketValue}</td>
-                    <td className="px-6 py-4 text-right">
-                      <button disabled title="Demo control — not connected yet" type="button" className="text-sm font-semibold uppercase tracking-[0.2em] text-[#8f9397] transition hover:text-[#00f0ff]">
-                        Trade
-                      </button>
+                    <td className={`px-6 py-5 font-mono ${holding.positive ? 'text-[#9bc53d]' : 'text-[#d97757]'}`}>
+                      <span className="inline-flex items-center gap-1">
+                        {holding.positive ? (
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        ) : (
+                          <ArrowDownRight className="h-3.5 w-3.5" />
+                        )}
+                        {holding.change}
+                      </span>
+                    </td>
+                    <td className="terminal-number px-6 py-5 text-[#b8b3a6]">
+                      {holding.weight}
+                    </td>
+                    <td className="terminal-number py-5 pl-6 text-right text-[#ece8df]">
+                      {holding.marketValue}
                     </td>
                   </tr>
                 ))}
@@ -255,12 +230,7 @@ export function PortfolioTerminalScreen() {
             </table>
           </div>
         </section>
-
-        <section className="mt-6 min-w-0 rounded-[20px] border border-[#262626] bg-[#111111]/80 p-3 sm:p-6">
-          <StockSearchPanel />
-        </section>
       </main>
-
     </div>
   );
 }

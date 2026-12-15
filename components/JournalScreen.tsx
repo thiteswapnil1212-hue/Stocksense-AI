@@ -13,7 +13,7 @@ import {
   type CsvImportPreview, type JournalTrade, type PlanAdherence, type TradeReview,
 } from '../lib/domain/journal';
 import type { Direction, Segment } from '../lib/domain/trade-check';
-import { getSupabaseBrowserClient, isSupabaseConfigured } from '../lib/supabase/client';
+import { fetchAccountStatus } from '../lib/auth/client';
 
 const inputClass =
   'w-full min-w-0 border border-[#245233] bg-[#020805] px-3 py-2.5 text-sm text-[#f4fbf0] outline-none focus:border-[#1ad96b]';
@@ -52,7 +52,7 @@ type Dataset = 'mine' | 'sample';
 type AuthState = 'checking' | 'demo' | 'signed-out' | 'signed-in';
 
 export function JournalScreen() {
-  const [authState, setAuthState] = useState<AuthState>(isSupabaseConfigured ? 'checking' : 'demo');
+  const [authState, setAuthState] = useState<AuthState>('checking');
   const [userId, setUserId] = useState<string | null>(null);
   const [dataset, setDataset] = useState<Dataset>('mine');
   const [mine, setMine] = useState<JournalTrade[]>([]);
@@ -95,7 +95,10 @@ export function JournalScreen() {
   useEffect(() => {
     let cancelled = false;
     async function load() {
-      if (!isSupabaseConfigured) {
+      const status = await fetchAccountStatus();
+      if (cancelled) return;
+      if (!status.configured) {
+        setAuthState('demo');
         try {
           const saved = window.localStorage.getItem('stocksense-demo-journal-trades');
           const savedSample = window.localStorage.getItem('stocksense-demo-journal-sample');
@@ -104,22 +107,22 @@ export function JournalScreen() {
         } catch { setNotice('Local journal could not be read; starting empty.'); }
         return;
       }
-      const supabase = getSupabaseBrowserClient();
-      if (!supabase) return;
-      const { data } = await supabase.auth.getSession();
-      if (cancelled) return;
-      const user = data.session?.user;
+      const user = status.user;
       if (!user) { setAuthState('signed-out'); return; }
       setUserId(user.id); setAuthState('signed-in');
-      const [{ data: rows, error: tradeError }, { data: reviews }] = await Promise.all([
-        supabase.from('trades').select('*').eq('user_id', user.id).order('exit_at', { ascending: false }).limit(500),
-        supabase.from('trade_reviews').select('*').eq('user_id', user.id),
-      ]);
+      const response = await fetch('/api/account/journal', { cache: 'no-store' });
+      const payload = (await response.json().catch(() => ({}))) as {
+        trades?: Array<Record<string, unknown>>;
+        reviews?: Array<Record<string, unknown>>;
+        error?: string;
+      };
       if (cancelled) return;
-      if (tradeError) {
-        setError(`Journal tables could not be loaded (${tradeError.message}). Run the Phase 2 migration, then reload.`);
+      if (!response.ok) {
+        setError(`Journal could not be loaded (${payload.error ?? 'unknown error'}). Run the Neon migration, then reload.`);
         return;
       }
+      const rows = payload.trades ?? [];
+      const reviews = payload.reviews ?? [];
       const reviewByTrade = new Map((reviews ?? []).map((r) => [String(r.trade_id), r]));
       setMine((rows ?? []).map((row) => {
         const r = reviewByTrade.get(String(row.id));
@@ -172,16 +175,14 @@ export function JournalScreen() {
     window.localStorage.setItem('stocksense-demo-journal-sample', JSON.stringify(next));
   }
 
-  async function saveMemoriesAccount(next: JournalTrade[]) {
-    if (authState !== 'signed-in' || !userId) return;
-    const supabase = getSupabaseBrowserClient(); if (!supabase) return;
-    const patterns = buildMemory(next, profile).patterns;
-    if (!patterns.length) return;
-    await supabase.from('memories').upsert(patterns.map((p) => ({
-      user_id: userId, layer: 'pattern', memory_key: p.id, label: p.label, detail: p.detail,
-      evidence_trade_ids: p.tradeIds.filter((id) => /^[0-9a-f-]{36}$/i.test(id)),
-      evidence_count: p.evidenceCount, updated_at: new Date().toISOString(),
-    })), { onConflict: 'user_id,layer,memory_key' });
+  function memoryPayload(next: JournalTrade[]) {
+    return buildMemory(next, profile).patterns.map((pattern) => ({
+      id: pattern.id,
+      label: pattern.label,
+      detail: pattern.detail,
+      tradeIds: pattern.tradeIds,
+      evidenceCount: pattern.evidenceCount,
+    }));
   }
 
   async function addTrades(incoming: JournalTrade[], importMeta?: {
@@ -191,36 +192,29 @@ export function JournalScreen() {
     persistMine(next); setDataset('mine');
     if (incoming[0]) setSelectedId(incoming[0].id);
     if (authState === 'signed-in' && userId) {
-      const supabase = getSupabaseBrowserClient();
-      if (supabase) {
-        let importId: string | null = null;
-        if (importMeta) {
-          const { data } = await supabase.from('imports').insert({
-            user_id: userId, source_name: importMeta.name,
-            broker_hint: importMeta.preview.brokerHint, format: importMeta.preview.format,
-            total_rows: importMeta.preview.totalRows, imported_rows: incoming.length,
-            failed_rows: importMeta.preview.errors.length,
-            duplicate_rows: importMeta.duplicateCount,
-            unmatched_rows: importMeta.preview.unmatched.length,
-            errors: importMeta.preview.errors,
-          }).select('id').single();
-          importId = data?.id ?? null;
-        }
-        const { error: insertError } = await supabase.from('trades').insert(incoming.map((t) => ({
-          id: t.id, user_id: userId, import_id: importId,
-          source: t.source === 'import' ? 'import' : 'manual',
-          external_id: t.externalId ?? null, symbol: t.symbol, segment: t.segment,
-          direction: t.direction, entry_at: t.entryAt, exit_at: t.exitAt,
-          entry_price: t.entryPrice, exit_price: t.exitPrice, quantity: t.quantity,
-          charges_paise: Math.round(t.charges * 100),
-          gross_pnl_paise: Math.round(grossPnl(t) * 100),
-          net_pnl_paise: Math.round(netPnl(t) * 100),
-          setup: t.setup || null, planned: t.planned, plan_adherence: t.planAdherence,
-          emotion: t.emotion || null, notes: t.notes || null, mistake_tags: t.mistakeTags,
-          risk_amount_paise: t.riskAmount ? Math.round(t.riskAmount * 100) : null,
-        })));
-        if (insertError) setError(`Shown locally, but account save failed: ${insertError.message}`);
-        else void saveMemoriesAccount(next);
+      const response = await fetch('/api/account/journal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          trades: incoming,
+          importMeta: importMeta
+            ? {
+                name: importMeta.name,
+                brokerHint: importMeta.preview.brokerHint,
+                format: importMeta.preview.format,
+                totalRows: importMeta.preview.totalRows,
+                failedRows: importMeta.preview.errors.length,
+                duplicateRows: importMeta.duplicateCount,
+                unmatchedRows: importMeta.preview.unmatched.length,
+                errors: importMeta.preview.errors,
+              }
+            : undefined,
+          memories: memoryPayload(next),
+        }),
+      });
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => ({}))) as { error?: string };
+        setError(`Shown locally, but account save failed: ${payload.error ?? 'unknown error'}`);
       }
     }
   }
@@ -291,15 +285,19 @@ export function JournalScreen() {
     else {
       const next = update(mine); persistMine(next);
       if (authState === 'signed-in' && userId) {
-        const supabase = getSupabaseBrowserClient();
-        const { error: reviewError } = await supabase!.from('trade_reviews').upsert({
-          user_id: userId, trade_id: selected.id, followed_plan: nextReview.followedPlan,
-          exit_reason: nextReview.exitReason || null, mistake: nextReview.mistake || null,
-          lesson: nextReview.lesson || null, rating: nextReview.rating,
-          reviewed_at: nextReview.reviewedAt, updated_at: nextReview.reviewedAt,
-        }, { onConflict: 'user_id,trade_id' });
-        if (reviewError) setError(`Review shown locally, but account save failed: ${reviewError.message}`);
-        else void saveMemoriesAccount(next);
+        const response = await fetch('/api/account/journal', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tradeId: selected.id,
+            review: nextReview,
+            memories: memoryPayload(next),
+          }),
+        });
+        if (!response.ok) {
+          const payload = (await response.json().catch(() => ({}))) as { error?: string };
+          setError(`Review shown locally, but account save failed: ${payload.error ?? 'unknown error'}`);
+        }
       }
     }
     setNotice(`60-second review saved for ${selected.symbol}.`);
@@ -311,8 +309,9 @@ export function JournalScreen() {
     else {
       persistMine(mine.filter((t) => t.id !== selected.id));
       if (authState === 'signed-in' && userId) {
-        const supabase = getSupabaseBrowserClient();
-        await supabase?.from('trades').delete().eq('id', selected.id).eq('user_id', userId);
+        await fetch(`/api/account/journal?id=${encodeURIComponent(selected.id)}`, {
+          method: 'DELETE',
+        });
       }
     }
     setSelectedId(null); setNotice('Journal entry deleted.');
@@ -326,11 +325,7 @@ export function JournalScreen() {
       persistMine([]);
       window.localStorage.removeItem('stocksense-demo-journal-hotstate');
       if (authState === 'signed-in' && userId) {
-        const supabase = getSupabaseBrowserClient();
-        await supabase?.from('trade_reviews').delete().eq('user_id', userId);
-        await supabase?.from('memories').delete().eq('user_id', userId);
-        await supabase?.from('trades').delete().eq('user_id', userId);
-        await supabase?.from('imports').delete().eq('user_id', userId);
+        await fetch('/api/account/journal', { method: 'DELETE' });
       }
     }
     setSelectedId(null); setNotice(`${label} deleted.`);
@@ -344,7 +339,7 @@ export function JournalScreen() {
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <p className="terminal-label text-[#ff4d47]">Protected route</p>
         <h1 className="mt-3 text-4xl font-semibold tracking-[-0.04em] text-[#f4fbf0]">Sign in to open your journal.</h1>
-        <p className="mt-4 text-sm leading-6 text-[#a8b8aa]">Supabase is configured, so account journal data stays separate from local demo data.</p>
+        <p className="mt-4 text-sm leading-6 text-[#a8b8aa]">Neon Auth is configured, so account journal data stays separate from local demo data.</p>
         <Link href="/signin" className="mt-7 inline-flex bg-[#1ad96b] px-5 py-3 text-sm font-semibold text-[#03130a]">Go to sign in</Link>
       </div>
     );
@@ -378,8 +373,8 @@ export function JournalScreen() {
             {dataset === 'sample'
               ? 'SAMPLE ONLY — clearly separated, never mixed with your entries. Clear it any time below.'
               : authState === 'signed-in'
-                ? 'Account journal. Rows are protected by Supabase RLS own-row policies.'
-                : 'Local demo journal in this browser only. Authentication is paused; nothing here is an account.'}
+                ? 'Account journal in Neon Postgres. Every API query is scoped to your signed-in user.'
+                : 'Local demo journal in this browser only. Neon Auth is not configured here; nothing here is an account.'}
           </p>
           <p className="mt-2 text-xs leading-5 text-[#718474]">
             P&L uses charges you enter/import. Slippage and spread are not estimated.

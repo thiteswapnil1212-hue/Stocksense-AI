@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { fetchAccountStatus, signOut } from '../lib/auth/client';
 
 const navItems = [
   { label: 'Dashboard', href: '/', icon: LayoutGrid },
@@ -50,6 +51,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [commandQuery, setCommandQuery] = useState('');
   const [activeCommand, setActiveCommand] = useState(0);
   const commandInputRef = useRef<HTMLInputElement>(null);
+  const [accountEmail, setAccountEmail] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchAccountStatus().then((status) => {
+      if (!cancelled) setAccountEmail(status.user?.email ?? null);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname]);
 
   const filteredActions = useMemo(() => {
     const query = commandQuery.trim().toLowerCase();
@@ -137,10 +149,26 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Command className="h-3 w-3" />K
               </span>
             </button>
-            <span className="hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8aa391] xl:flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#1ad96b]" />
-              Guardrail
-            </span>
+            {accountEmail ? (
+              <button
+                type="button"
+                onClick={async () => {
+                  await signOut().catch(() => undefined);
+                  setAccountEmail(null);
+                  router.push('/signin');
+                  router.refresh();
+                }}
+                className="hidden border border-[#245233] px-3 py-2 text-xs font-medium text-[#b7c6b8] transition-colors hover:border-[#ff4d47] hover:text-[#f4fbf0] sm:block"
+                title={accountEmail}
+              >
+                Sign out
+              </button>
+            ) : (
+              <span className="hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8aa391] xl:flex">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#1ad96b]" />
+                Guardrail
+              </span>
+            )}
           </div>
         </div>
       </header>

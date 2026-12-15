@@ -1,0 +1,5 @@
+.venv/
+data/
+models/
+results/volatility_predictions.csv
+__pycache__/

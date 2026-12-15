@@ -2,9 +2,15 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowRight, ShieldAlert } from 'lucide-react';
-import { getSupabaseBrowserClient, isSupabaseConfigured } from '../lib/supabase/client';
+import {
+  fetchAccountStatus,
+  isGoogleAuthEnabled,
+  signInWithEmail,
+  signInWithGoogle,
+  signUpWithEmail,
+} from '../lib/auth/client';
 
 export function AuthForm({ mode }: { mode: 'signin' | 'signup' }) {
   const router = useRouter();
@@ -13,18 +19,33 @@ export function AuthForm({ mode }: { mode: 'signin' | 'signup' }) {
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [configured, setConfigured] = useState<boolean | null>(null);
 
-  if (!isSupabaseConfigured) {
+  useEffect(() => {
+    let cancelled = false;
+    void fetchAccountStatus().then((status) => {
+      if (!cancelled) setConfigured(status.configured);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (configured === null) {
+    return <p className="text-sm text-[#a8b8aa]">Checking authentication setup…</p>;
+  }
+
+  if (!configured) {
     return (
       <div>
         <div className="flex gap-3 border-l-2 border-[#ff4d47] bg-[#1f0a09] p-4 text-sm leading-6 text-[#f0d9d7]">
           <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#ff4d47]" />
           <p>
-            Supabase is not configured in this environment, so no email or
-            password is collected here. Add the public Supabase URL and anon
-            key, run the Phase 0 migration, then real authentication will
-            activate. Until then, Trade Check runs in clearly labelled local
-            demo mode.
+            Neon Auth is not configured in this environment, so no email or
+            password is collected here. Add the Neon database and auth
+            environment variables, run the Neon migration, then real
+            authentication will activate. Until then, Trade Check runs in
+            clearly labelled local demo mode.
           </p>
         </div>
         <Link
@@ -40,37 +61,34 @@ export function AuthForm({ mode }: { mode: 'signin' | 'signup' }) {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
     setBusy(true);
     setError(null);
     setStatus(null);
     try {
       if (mode === 'signup') {
-        const { data, error: signUpError } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: `${window.location.origin}/trade-check` },
-        });
-        if (signUpError) throw signUpError;
-        if (data.session) {
-          router.push('/trade-check');
-          router.refresh();
-        } else {
-          setStatus('Account created. Check your email to confirm, then sign in.');
-        }
+        await signUpWithEmail(email, password);
+        setStatus('Account created. If email confirmation is enabled, check your inbox, then sign in.');
+        router.push('/trade-check');
+        router.refresh();
       } else {
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-        if (signInError) throw signInError;
+        await signInWithEmail(email, password);
         router.push('/trade-check');
         router.refresh();
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed.');
     } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onGoogle() {
+    setBusy(true);
+    setError(null);
+    try {
+      await signInWithGoogle();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Google sign-in failed.');
       setBusy(false);
     }
   }
@@ -124,8 +142,18 @@ export function AuthForm({ mode }: { mode: 'signin' | 'signup' }) {
         {busy ? 'Working…' : mode === 'signup' ? 'Create account' : 'Sign in'}
         <ArrowRight className="h-4 w-4" />
       </button>
+      {isGoogleAuthEnabled ? (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={onGoogle}
+          className="flex w-full items-center justify-center border border-[#245233] px-6 py-3.5 text-sm font-semibold text-[#f4fbf0] transition-colors hover:border-[#1ad96b] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          Continue with Google
+        </button>
+      ) : null}
       <p className="text-xs leading-5 text-[#8aa391]">
-        Authentication is handled by Supabase. StockSense never asks for your
+        Authentication is handled by Neon Managed Better Auth. StockSense never asks for your
         broker password or TOTP.
       </p>
     </form>

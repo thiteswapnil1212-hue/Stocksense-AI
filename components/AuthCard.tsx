@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
-import { isSupabaseConfigured } from '../lib/supabase/client';
+import { fetchAccountStatus } from '../lib/auth/client';
 
 const MarketScene3D = dynamic(
   () => import('./MarketScene3D').then((module) => module.MarketScene3D),
@@ -20,19 +20,21 @@ interface AuthCardProps {
   children: ReactNode;
 }
 
-const accessFacts = isSupabaseConfigured
-  ? [
-      { label: 'Authentication', value: 'Supabase' },
-      { label: 'Session', value: 'Real account' },
-      { label: 'Live data', value: 'Portfolio lookup' },
-      { label: 'Account data', value: 'RLS protected' },
-    ]
-  : [
-      { label: 'Credentials collected', value: 'None' },
-      { label: 'Session created', value: 'None' },
-      { label: 'Live data', value: 'Portfolio lookup' },
-      { label: 'Trade Check', value: 'Local demo' },
-    ];
+function accessFacts(configured: boolean) {
+  return configured
+    ? [
+        { label: 'Authentication', value: 'Neon Auth' },
+        { label: 'Session', value: 'Real account' },
+        { label: 'Live data', value: 'Portfolio lookup' },
+        { label: 'Account data', value: 'User-scoped' },
+      ]
+    : [
+        { label: 'Credentials collected', value: 'None' },
+        { label: 'Session created', value: 'None' },
+        { label: 'Live data', value: 'Portfolio lookup' },
+        { label: 'Trade Check', value: 'Local demo' },
+      ];
+}
 
 export function AuthCard({
   modeLabel,
@@ -43,6 +45,16 @@ export function AuthCard({
   subtitle,
   children,
 }: AuthCardProps) {
+  const [configured, setConfigured] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    void fetchAccountStatus().then((status) => {
+      if (!cancelled) setConfigured(status.configured);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   return (
     <div className="min-h-screen bg-[#041009] text-[#edf5e8]">
       <header className="border-b border-[#17301f] bg-[#041009]">
@@ -62,14 +74,14 @@ export function AuthCard({
           </Link>
           <span className="hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8aa391] sm:flex">
             <span className="h-1.5 w-1.5 rounded-full bg-[#1ad96b]" />
-            {isSupabaseConfigured ? 'Account workspace' : 'Setup required'}
+            {configured ? 'Account workspace' : 'Setup required'}
           </span>
         </div>
       </header>
 
       <div className="border-b border-[#0e2015] bg-[#07140b]">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-[#718474] sm:px-6 sm:text-[10px] lg:px-10">
-          <span>{isSupabaseConfigured ? 'Accounts connected' : 'Accounts setup required'}</span>
+          <span>{configured ? 'Accounts connected' : 'Accounts setup required'}</span>
           <span className="text-right">
             Live search <span className="text-[#1ad96b]">Portfolio</span>
           </span>
@@ -81,7 +93,7 @@ export function AuthCard({
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <p className="terminal-label">{modeLabel}</p>
             <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#1ad96b]">
-              {isSupabaseConfigured ? 'Account access' : 'Local demo available'}
+              {configured ? 'Account access' : 'Local demo available'}
             </span>
           </div>
           <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.045em] text-[#f4fbf0] sm:text-6xl">
@@ -91,7 +103,7 @@ export function AuthCard({
           <p className="mt-5 max-w-xl text-[15px] leading-7 text-[#a8b8aa]">{intro}</p>
 
           <dl className="mt-10 grid max-w-2xl grid-cols-2 border-y border-[#17301f]">
-            {accessFacts.map((fact, index) => (
+            {accessFacts(configured).map((fact, index) => (
               <div
                 key={fact.label}
                 className={`py-5 pr-5 ${index % 2 === 1 ? 'border-l border-[#17301f] pl-5' : ''} ${

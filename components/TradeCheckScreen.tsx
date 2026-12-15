@@ -16,7 +16,7 @@ import type {
   TradeCheckResult,
   TradePlanInput,
 } from '../lib/domain/trade-check';
-import { getSupabaseBrowserClient, isSupabaseConfigured } from '../lib/supabase/client';
+import { fetchAccountStatus } from '../lib/auth/client';
 import { summarizeHotState, type JournalTrade } from '../lib/domain/journal';
 
 interface HistoryItem {
@@ -86,7 +86,7 @@ export function TradeCheckScreen() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [authState, setAuthState] = useState<'checking' | 'demo' | 'signed-out' | 'signed-in'>(
-    isSupabaseConfigured ? 'checking' : 'demo',
+    'checking',
   );
   const [userId, setUserId] = useState<string | null>(null);
 
@@ -98,7 +98,10 @@ export function TradeCheckScreen() {
   useEffect(() => {
     let cancelled = false;
     async function load() {
-      if (!isSupabaseConfigured) {
+      const status = await fetchAccountStatus();
+      if (cancelled) return;
+      if (!status.configured) {
+        setAuthState('demo');
         try {
           const savedProfile = window.localStorage.getItem('stocksense-demo-risk-profile');
           const savedHistory = window.localStorage.getItem('stocksense-demo-plan-history');
@@ -124,11 +127,7 @@ export function TradeCheckScreen() {
         return;
       }
 
-      const supabase = getSupabaseBrowserClient();
-      if (!supabase) return;
-      const { data } = await supabase.auth.getSession();
-      if (cancelled) return;
-      const user = data.session?.user;
+      const user = status.user;
       if (!user) {
         setAuthState('signed-out');
         return;
@@ -136,32 +135,27 @@ export function TradeCheckScreen() {
       setUserId(user.id);
       setAuthState('signed-in');
 
-      const [{ data: rules }, { data: plans }] = await Promise.all([
-        supabase.from('risk_rules').select('*').eq('user_id', user.id).maybeSingle(),
-        supabase
-          .from('trade_plans')
-          .select('*')
-          .eq('user_id', user.id)
-          .order('checked_at', { ascending: false })
-          .limit(25),
+      const [rulesResponse, plansResponse] = await Promise.all([
+        fetch('/api/account/risk-rules', { cache: 'no-store' }),
+        fetch('/api/account/plans', { cache: 'no-store' }),
       ]);
+      const rulesPayload = (await rulesResponse.json().catch(() => ({}))) as {
+        profile?: RiskProfile | null;
+      };
+      const plansPayload = (await plansResponse.json().catch(() => ({}))) as {
+        plans?: Array<Record<string, unknown>>;
+      };
+      const rules = rulesPayload.profile ?? null;
+      const plans = plansPayload.plans ?? null;
       if (cancelled) return;
-      if (rules) {
-        setProfile({
-          capital: Number(rules.capital_paise) / 100,
-          riskPerTrade: Number(rules.risk_per_trade_paise) / 100,
-          dailyLossLimit: Number(rules.daily_loss_limit_paise) / 100,
-          maxTradesPerDay: Number(rules.max_trades_per_day),
-          segment: rules.segment as Segment,
-        });
-      }
+      if (rules) setProfile(rules);
       if (plans) {
         setHistory(
           plans.map((row) => ({
             id: String(row.id),
             createdAt: String(row.checked_at),
             mode: 'account' as const,
-            overrideReason: row.override_reason ?? undefined,
+            overrideReason: row.override_reason ? String(row.override_reason) : undefined,
             plan: {
               symbol: String(row.symbol),
               segment: row.segment as Segment,
@@ -171,8 +165,8 @@ export function TradeCheckScreen() {
               targetPrice: Number(row.target_price),
               quantity: Number(row.quantity),
               lotSize: Number(row.lot_size),
-              setup: row.setup ?? undefined,
-              reason: row.reason ?? undefined,
+              setup: row.setup ? String(row.setup) : undefined,
+              reason: row.reason ? String(row.reason) : undefined,
             },
             result: {
               verdict: row.verdict,
@@ -219,18 +213,15 @@ export function TradeCheckScreen() {
       return;
     }
     if (authState !== 'signed-in' || !userId) return;
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
-    const { error: saveError } = await supabase.from('risk_rules').upsert({
-      user_id: userId,
-      capital_paise: Math.round(next.capital * 100),
-      risk_per_trade_paise: Math.round(next.riskPerTrade * 100),
-      daily_loss_limit_paise: Math.round(next.dailyLossLimit * 100),
-      max_trades_per_day: next.maxTradesPerDay,
-      segment: next.segment,
-      updated_at: new Date().toISOString(),
+    const response = await fetch('/api/account/risk-rules', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(next),
     });
-    if (saveError) setError(`Risk profile could not be saved: ${saveError.message}`);
+    if (!response.ok) {
+      const payload = (await response.json().catch(() => ({}))) as { error?: string };
+      setError(`Risk profile could not be saved: ${payload.error ?? 'unknown error'}`);
+    }
   }
 
   async function persistResult(item: HistoryItem) {
@@ -241,69 +232,22 @@ export function TradeCheckScreen() {
       return;
     }
     if (authState !== 'signed-in' || !userId) return;
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
-
-    const { data: savedPlan, error: planError } = await supabase
-      .from('trade_plans')
-      .insert({
-        user_id: userId,
-        symbol: item.plan.symbol.toUpperCase(),
-        segment: item.plan.segment,
-        direction: item.plan.direction,
-        entry_price: item.plan.entryPrice,
-        stop_loss_price: item.plan.stopLossPrice,
-        target_price: item.plan.targetPrice,
-        quantity: item.plan.quantity,
-        lot_size: item.plan.lotSize ?? 1,
-        setup: item.plan.setup ?? null,
-        reason: item.plan.reason ?? null,
-        source: item.plan.source ?? 'self',
-        verdict: item.result.verdict,
-        corrected_quantity: item.result.correctedQuantity,
-        planned_loss_paise: Math.round(item.result.plannedLoss * 100),
-        planned_profit_paise: Math.round(item.result.plannedProfit * 100),
-        estimated_charges_paise: Math.round(item.result.charges.total * 100),
-        breakeven_price: item.result.breakevenPrice,
-        checked_at: item.result.checkedAt,
-      })
-      .select('id')
-      .single();
-    if (planError || !savedPlan) {
-      setError(`Verdict shown, but account history could not be saved: ${planError?.message ?? 'unknown error'}`);
+    const response = await fetch('/api/account/plans', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan: item.plan, result: item.result }),
+    });
+    const payload = (await response.json().catch(() => ({}))) as {
+      id?: string;
+      error?: string;
+    };
+    if (!response.ok || !payload.id) {
+      setError(
+        `Verdict shown, but account history could not be saved: ${payload.error ?? 'unknown error'}`,
+      );
       return;
     }
-
-    const { data: run } = await supabase
-      .from('agent_runs')
-      .insert({
-        user_id: userId,
-        trade_plan_id: savedPlan.id,
-        verdict: item.result.verdict,
-        explanation: item.result.explanation,
-      })
-      .select('id')
-      .single();
-    if (run) {
-      await supabase.from('agent_steps').insert(
-        item.result.steps.map((step) => ({
-          user_id: userId,
-          agent_run_id: run.id,
-          agent: step.agent,
-          tool: step.tool,
-          status: step.status,
-          summary: step.summary,
-          output: step.output,
-        })),
-      );
-    }
-    await supabase.from('audit_logs').insert({
-      user_id: userId,
-      action: 'trade_plan_checked',
-      entity_type: 'trade_plan',
-      entity_id: String(savedPlan.id),
-      metadata: { verdict: item.result.verdict },
-    });
+    setHistory([{ ...item, id: payload.id }, ...history].slice(0, 50));
   }
 
   async function onCheck(event: FormEvent) {
@@ -355,18 +299,14 @@ export function TradeCheckScreen() {
     if (authState === 'demo') {
       window.localStorage.setItem('stocksense-demo-plan-history', JSON.stringify(nextHistory));
     } else if (authState === 'signed-in' && userId && history[0]) {
-      const supabase = getSupabaseBrowserClient();
-      await supabase
-        ?.from('trade_plans')
-        .update({ override_reason: overrideReason.trim() })
-        .eq('id', history[0].id)
-        .eq('user_id', userId);
-      await supabase?.from('audit_logs').insert({
-        user_id: userId,
-        action: 'guardrail_override_recorded',
-        entity_type: 'trade_plan',
-        entity_id: history[0].id,
-        metadata: { verdict: result.verdict },
+      await fetch('/api/account/plans', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: history[0].id,
+          overrideReason: overrideReason.trim(),
+          verdict: result.verdict,
+        }),
       });
     }
     setNotice('Override reason recorded. StockSense does not place or block broker orders.');
@@ -385,7 +325,7 @@ export function TradeCheckScreen() {
           Sign in to use your risk desk.
         </h1>
         <p className="mt-4 text-sm leading-6 text-[#a8b8aa]">
-          Supabase is configured, so account data is kept separate from the
+          Neon Auth is configured, so account data is kept separate from the
           local demo. Sign in to load your own risk rules and plan history.
         </p>
         <Link href="/signin" className="mt-7 inline-flex bg-[#1ad96b] px-5 py-3 text-sm font-semibold text-[#03130a]">

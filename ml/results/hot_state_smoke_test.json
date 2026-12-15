@@ -1,0 +1,25 @@
+{
+  "provenance": "SYNTHETIC-NOT-REAL smoke test",
+  "rows": 3600,
+  "users": 60,
+  "positive_rate": 0.1072,
+  "models": {
+    "logistic": {
+      "pr_auc": 0.2673,
+      "roc_auc": 0.7911,
+      "brier": 0.0804,
+      "calibration": "isotonic"
+    },
+    "hist_gb": {
+      "pr_auc": 0.2437,
+      "roc_auc": 0.7585,
+      "brier": 0.0804,
+      "calibration": "isotonic"
+    },
+    "base_rate_baseline": {
+      "pr_auc": 0.0956,
+      "brier": 0.0867
+    }
+  },
+  "warning": "These numbers only prove the pipeline runs. They say NOTHING about real traders."
+}

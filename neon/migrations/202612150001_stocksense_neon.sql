@@ -347,7 +347,7 @@ begin
       t, t, owner_column);
     execute format(
       'create policy "%s_update_own" on public.%I for update to authenticated using (auth.user_id() = %I) with check (auth.user_id() = %I)',
-      t, t, owner_column);
+      t, t, owner_column, owner_column);
     execute format(
       'create policy "%s_delete_own" on public.%I for delete to authenticated using (auth.user_id() = %I)',
       t, t, owner_column);

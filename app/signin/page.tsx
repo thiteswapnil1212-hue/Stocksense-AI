@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { AuthCard } from '../../components/AuthCard';
 import { AuthForm } from '../../components/AuthForm';
-import { isSupabaseConfigured } from '../../lib/supabase/client';
 
 export default function SignInPage() {
   return (
@@ -10,12 +9,8 @@ export default function SignInPage() {
       headline="Your rules."
       headlineMuted="Before your trade."
       intro="Sign in to load your own risk budget, checked plans and audit trail. StockSense checks your plan; it does not give tips or place orders."
-      title={isSupabaseConfigured ? 'Sign in to StockSense' : 'Authentication setup required'}
-      subtitle={
-        isSupabaseConfigured
-          ? 'Use your StockSense account email and password.'
-          : 'Supabase is not configured in this environment. No credentials are collected until real authentication is connected.'
-      }
+      title="Sign in to StockSense"
+subtitle="Use your StockSense account email and password. If Neon Auth is not configured here, no credentials are collected and local demo mode stays available."
     >
       <AuthForm mode="signin" />
       <p className="mt-5 text-center text-sm text-[#8aa391]">

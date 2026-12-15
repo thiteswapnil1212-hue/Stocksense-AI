@@ -74,7 +74,8 @@ flowchart LR
 | Market data | yahoo-finance2 |
 | AI | OpenAI SDK |
 | Charts | Recharts · @react-three/fiber + @react-three/drei (3D view) |
-| Cache / rate limiting | Optional Upstash Redis; no user database yet |
+| Cache / rate limiting | Optional Upstash Redis |
+| Auth / database | Neon Postgres + Managed Better Auth (demo mode when unconfigured) |
 | Validation | Zod |
 
 Next.js was upgraded to the patched 15.5 line after earlier 15.2.x releases were blocked/flagged for React Server Components security issues.
@@ -101,3 +102,18 @@ Copy `.env.example` to `.env.local` if you want optional OpenAI analysis or Upst
 ## Disclaimer
 
 Educational project — not financial advice. Market data may be delayed; verify before making decisions.
+
+
+## Authentication and database (Neon)
+
+StockSense uses **Neon Postgres + Managed Better Auth**. The legacy
+`supabase/migrations/` files are kept for history only; new setups run
+`neon/migrations/202612150001_stocksense_neon.sql` in the Neon SQL Editor
+after enabling Managed Better Auth on the branch.
+
+Set `DATABASE_URL` (server secret, pooled), `NEON_AUTH_BASE_URL`, and
+`NEON_AUTH_COOKIE_SECRET` (32+ characters) in the hosting environment, and
+add the production origin as a trusted domain in Neon Auth. When these are
+missing, the app runs in clearly labelled local demo mode and collects no
+credentials. Account API routes verify the Neon session server-side and
+scope every query by user id; `DATABASE_URL` never reaches the browser.

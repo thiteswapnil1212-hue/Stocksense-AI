@@ -1,0 +1,427 @@
+{
+  "target": "next-5-trading-day realized volatility (annualized %)",
+  "data": "Yahoo chart API 5y daily OHLCV (research only, not a licensed commercial feed)",
+  "evaluation": "expanding walk-forward, 504d initial train, 63d test blocks, 5d purge, no leakage",
+  "symbols": {
+    "^NSEI": {
+      "rows_raw": 1235,
+      "date_range": [
+        "2021-12-15",
+        "2026-12-15"
+      ],
+      "test_predictions": 708,
+      "target_mean_ann_pct": 11.63,
+      "metrics": {
+        "hist_mean": {
+          "mae": 4.826,
+          "rmse": 7.272
+        },
+        "persistence_rv5": {
+          "mae": 5.534,
+          "rmse": 8.801
+        },
+        "persistence_rv21": {
+          "mae": 5.384,
+          "rmse": 8.187
+        },
+        "ewma94": {
+          "mae": 5.162,
+          "rmse": 7.703
+        },
+        "ewma_best_lambda": {
+          "mae": 5.202,
+          "rmse": 7.69
+        },
+        "ridge": {
+          "mae": 4.703,
+          "rmse": 7.265
+        },
+        "random_forest": {
+          "mae": 4.64,
+          "rmse": 7.116
+        },
+        "hist_gb": {
+          "mae": 4.813,
+          "rmse": 7.266
+        }
+      },
+      "best_by_mae": "random_forest",
+      "ml_beats_ewma94": true,
+      "final_models": {
+        "ridge": {
+          "path": "models/vol_IDX_NSEI_ridge.pkl",
+          "size_kb": 1.5
+        },
+        "hist_gb": {
+          "path": "models/vol_IDX_NSEI_hist_gb.pkl",
+          "size_kb": 255.2
+        },
+        "random_forest": {
+          "path": "models/vol_IDX_NSEI_random_forest.pkl",
+          "size_kb": 2437.9
+        },
+        "rf_feature_importance": {
+          "parkinson10": 0.3559,
+          "cumret5": 0.1367,
+          "rv5": 0.0946,
+          "ewma94": 0.0907,
+          "rv21": 0.0792,
+          "vol_z21": 0.06,
+          "rv10": 0.0442,
+          "rv5_rv21_ratio": 0.042,
+          "ret1": 0.04,
+          "ret2": 0.0292,
+          "absret1": 0.0221,
+          "dow": 0.0043,
+          "is_monday": 0.0007,
+          "is_friday": 0.0004,
+          "vol_missing": 0.0
+        }
+      }
+    },
+    "RELIANCE.NS": {
+      "rows_raw": 1236,
+      "date_range": [
+        "2021-12-15",
+        "2026-12-15"
+      ],
+      "test_predictions": 709,
+      "target_mean_ann_pct": 19.54,
+      "metrics": {
+        "hist_mean": {
+          "mae": 7.267,
+          "rmse": 10.544
+        },
+        "persistence_rv5": {
+          "mae": 10.196,
+          "rmse": 15.032
+        },
+        "persistence_rv21": {
+          "mae": 8.741,
+          "rmse": 12.406
+        },
+        "ewma94": {
+          "mae": 8.366,
+          "rmse": 11.945
+        },
+        "ewma_best_lambda": {
+          "mae": 8.34,
+          "rmse": 11.705
+        },
+        "ridge": {
+          "mae": 7.519,
+          "rmse": 10.833
+        },
+        "random_forest": {
+          "mae": 7.738,
+          "rmse": 11.14
+        },
+        "hist_gb": {
+          "mae": 8.051,
+          "rmse": 11.388
+        }
+      },
+      "best_by_mae": "hist_mean",
+      "ml_beats_ewma94": true,
+      "final_models": {
+        "ridge": {
+          "path": "models/vol_RELIANCE.NS_ridge.pkl",
+          "size_kb": 1.5
+        },
+        "hist_gb": {
+          "path": "models/vol_RELIANCE.NS_hist_gb.pkl",
+          "size_kb": 257.6
+        },
+        "random_forest": {
+          "path": "models/vol_RELIANCE.NS_random_forest.pkl",
+          "size_kb": 2082.0
+        },
+        "rf_feature_importance": {
+          "rv21": 0.2593,
+          "parkinson10": 0.1622,
+          "ewma94": 0.1585,
+          "rv10": 0.1166,
+          "cumret5": 0.0614,
+          "vol_z21": 0.0565,
+          "rv5_rv21_ratio": 0.0507,
+          "ret2": 0.0488,
+          "rv5": 0.0341,
+          "absret1": 0.0242,
+          "ret1": 0.0237,
+          "dow": 0.0033,
+          "is_friday": 0.0005,
+          "is_monday": 0.0003,
+          "vol_missing": 0.0
+        }
+      }
+    },
+    "TCS.NS": {
+      "rows_raw": 1236,
+      "date_range": [
+        "2021-12-15",
+        "2026-12-15"
+      ],
+      "test_predictions": 709,
+      "target_mean_ann_pct": 21.62,
+      "metrics": {
+        "hist_mean": {
+          "mae": 8.557,
+          "rmse": 12.159
+        },
+        "persistence_rv5": {
+          "mae": 11.506,
+          "rmse": 16.078
+        },
+        "persistence_rv21": {
+          "mae": 9.518,
+          "rmse": 12.882
+        },
+        "ewma94": {
+          "mae": 9.151,
+          "rmse": 12.359
+        },
+        "ewma_best_lambda": {
+          "mae": 8.726,
+          "rmse": 11.709
+        },
+        "ridge": {
+          "mae": 8.638,
+          "rmse": 11.979
+        },
+        "random_forest": {
+          "mae": 8.797,
+          "rmse": 12.244
+        },
+        "hist_gb": {
+          "mae": 9.065,
+          "rmse": 12.636
+        }
+      },
+      "best_by_mae": "hist_mean",
+      "ml_beats_ewma94": true,
+      "final_models": {
+        "ridge": {
+          "path": "models/vol_TCS.NS_ridge.pkl",
+          "size_kb": 1.5
+        },
+        "hist_gb": {
+          "path": "models/vol_TCS.NS_hist_gb.pkl",
+          "size_kb": 270.7
+        },
+        "random_forest": {
+          "path": "models/vol_TCS.NS_random_forest.pkl",
+          "size_kb": 2259.9
+        },
+        "rf_feature_importance": {
+          "ewma94": 0.287,
+          "parkinson10": 0.1474,
+          "rv10": 0.1415,
+          "rv21": 0.0991,
+          "rv5_rv21_ratio": 0.0586,
+          "rv5": 0.0575,
+          "cumret5": 0.0493,
+          "vol_z21": 0.0444,
+          "absret1": 0.0389,
+          "ret2": 0.0373,
+          "ret1": 0.0309,
+          "dow": 0.0066,
+          "is_monday": 0.0009,
+          "is_friday": 0.0007,
+          "vol_missing": 0.0
+        }
+      }
+    },
+    "HDFCBANK.NS": {
+      "rows_raw": 1236,
+      "date_range": [
+        "2021-12-15",
+        "2026-12-15"
+      ],
+      "test_predictions": 709,
+      "target_mean_ann_pct": 17.97,
+      "metrics": {
+        "hist_mean": {
+          "mae": 7.508,
+          "rmse": 9.963
+        },
+        "persistence_rv5": {
+          "mae": 8.578,
+          "rmse": 11.955
+        },
+        "persistence_rv21": {
+          "mae": 7.677,
+          "rmse": 10.303
+        },
+        "ewma94": {
+          "mae": 7.434,
+          "rmse": 9.922
+        },
+        "ewma_best_lambda": {
+          "mae": 7.578,
+          "rmse": 10.047
+        },
+        "ridge": {
+          "mae": 6.979,
+          "rmse": 9.326
+        },
+        "random_forest": {
+          "mae": 8.142,
+          "rmse": 11.214
+        },
+        "hist_gb": {
+          "mae": 8.589,
+          "rmse": 11.335
+        }
+      },
+      "best_by_mae": "ridge",
+      "ml_beats_ewma94": true,
+      "final_models": {
+        "ridge": {
+          "path": "models/vol_HDFCBANK.NS_ridge.pkl",
+          "size_kb": 1.5
+        },
+        "hist_gb": {
+          "path": "models/vol_HDFCBANK.NS_hist_gb.pkl",
+          "size_kb": 264.4
+        },
+        "random_forest": {
+          "path": "models/vol_HDFCBANK.NS_random_forest.pkl",
+          "size_kb": 2368.0
+        },
+        "rf_feature_importance": {
+          "parkinson10": 0.4001,
+          "ewma94": 0.1189,
+          "cumret5": 0.1027,
+          "rv21": 0.0873,
+          "rv10": 0.0688,
+          "vol_z21": 0.064,
+          "rv5_rv21_ratio": 0.0508,
+          "rv5": 0.0293,
+          "ret1": 0.0272,
+          "absret1": 0.0239,
+          "ret2": 0.0218,
+          "dow": 0.0048,
+          "is_friday": 0.0002,
+          "is_monday": 0.0001,
+          "vol_missing": 0.0
+        }
+      }
+    },
+    "INFY.NS": {
+      "rows_raw": 1236,
+      "date_range": [
+        "2021-12-15",
+        "2026-12-15"
+      ],
+      "test_predictions": 709,
+      "target_mean_ann_pct": 24.22,
+      "metrics": {
+        "hist_mean": {
+          "mae": 9.69,
+          "rmse": 12.338
+        },
+        "persistence_rv5": {
+          "mae": 13.067,
+          "rmse": 16.99
+        },
+        "persistence_rv21": {
+          "mae": 10.474,
+          "rmse": 13.049
+        },
+        "ewma94": {
+          "mae": 10.141,
+          "rmse": 12.679
+        },
+        "ewma_best_lambda": {
+          "mae": 9.742,
+          "rmse": 12.054
+        },
+        "ridge": {
+          "mae": 9.508,
+          "rmse": 12.124
+        },
+        "random_forest": {
+          "mae": 9.549,
+          "rmse": 12.109
+        },
+        "hist_gb": {
+          "mae": 9.893,
+          "rmse": 12.595
+        }
+      },
+      "best_by_mae": "ridge",
+      "ml_beats_ewma94": true,
+      "final_models": {
+        "ridge": {
+          "path": "models/vol_INFY.NS_ridge.pkl",
+          "size_kb": 1.5
+        },
+        "hist_gb": {
+          "path": "models/vol_INFY.NS_hist_gb.pkl",
+          "size_kb": 258.6
+        },
+        "random_forest": {
+          "path": "models/vol_INFY.NS_random_forest.pkl",
+          "size_kb": 1820.9
+        },
+        "rf_feature_importance": {
+          "parkinson10": 0.1617,
+          "cumret5": 0.1587,
+          "rv21": 0.1493,
+          "rv5_rv21_ratio": 0.14,
+          "rv5": 0.1198,
+          "ewma94": 0.0692,
+          "rv10": 0.0685,
+          "vol_z21": 0.0541,
+          "absret1": 0.0342,
+          "ret2": 0.0204,
+          "ret1": 0.0199,
+          "dow": 0.0034,
+          "is_monday": 0.0003,
+          "is_friday": 0.0003,
+          "vol_missing": 0.0
+        }
+      }
+    }
+  },
+  "pooled": {
+    "test_predictions": 3544,
+    "metrics": {
+      "hist_mean": {
+        "mae": 7.571,
+        "rmse": 10.616
+      },
+      "persistence_rv5": {
+        "mae": 9.778,
+        "rmse": 14.098
+      },
+      "persistence_rv21": {
+        "mae": 8.36,
+        "rmse": 11.519
+      },
+      "ewma94": {
+        "mae": 8.052,
+        "rmse": 11.082
+      },
+      "ewma_best_lambda": {
+        "mae": 7.918,
+        "rmse": 10.766
+      },
+      "ridge": {
+        "mae": 7.47,
+        "rmse": 10.466
+      },
+      "random_forest": {
+        "mae": 7.774,
+        "rmse": 10.928
+      },
+      "hist_gb": {
+        "mae": 8.083,
+        "rmse": 11.219
+      }
+    },
+    "best_by_mae": "ridge",
+    "ml_beats_ewma94": true,
+    "ml_beats_ewma_best_lambda": true
+  }
+}

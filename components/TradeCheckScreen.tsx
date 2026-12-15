@@ -17,6 +17,7 @@ import type {
   TradePlanInput,
 } from '../lib/domain/trade-check';
 import { getSupabaseBrowserClient, isSupabaseConfigured } from '../lib/supabase/client';
+import { summarizeHotState, type JournalTrade } from '../lib/domain/journal';
 
 interface HistoryItem {
   id: string;
@@ -101,8 +102,22 @@ export function TradeCheckScreen() {
         try {
           const savedProfile = window.localStorage.getItem('stocksense-demo-risk-profile');
           const savedHistory = window.localStorage.getItem('stocksense-demo-plan-history');
+          const savedJournal = window.localStorage.getItem('stocksense-demo-journal-trades');
           if (savedProfile) setProfile(JSON.parse(savedProfile) as RiskProfile);
           if (savedHistory) setHistory(JSON.parse(savedHistory) as HistoryItem[]);
+          if (savedJournal) {
+            const hot = summarizeHotState(JSON.parse(savedJournal) as JournalTrade[]);
+            setTradesToday(hot.tradesToday);
+            setRealizedPnlToday(hot.realizedPnlToday);
+            if (hot.baselineQuantity) setBaselineQuantity(hot.baselineQuantity);
+            if (hot.lastLossAt) {
+              setLastLossMinutes(Math.max(0, Math.round(
+                (Date.now() - new Date(hot.lastLossAt).getTime()) / 60000)));
+            }
+            if (hot.tradesToday || hot.lastLossAt) {
+              setNotice('Hot-state fields prefilled from your local demo journal.');
+            }
+          }
         } catch {
           setNotice('Local demo data could not be read; defaults are shown.');
         }

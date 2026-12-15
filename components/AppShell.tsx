@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   ArrowRight,
   BarChart3,
+  BookOpenCheck,
   Command,
   LayoutGrid,
   Search,
@@ -17,6 +18,9 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 const navItems = [
   { label: 'Dashboard', href: '/', icon: LayoutGrid },
   { label: 'Trade Check', href: '/trade-check', icon: ShieldCheck },
+  { label: 'Journal', href: '/journal', icon: BookOpenCheck },
+  { label: 'Research', href: '/research', icon: BookOpenCheck },
+  { label: 'Lab', href: '/lab', icon: TerminalSquare },
   { label: 'Portfolio', href: '/portfolio', icon: BarChart3 },
   { label: 'Workspace', href: '/workspace', icon: TerminalSquare },
 ];
@@ -24,6 +28,11 @@ const navItems = [
 const commandActions = [
   { label: 'Dashboard', detail: 'Sample market overview', href: '/', kind: 'Page' },
   { label: 'Trade Check', detail: 'Pre-trade guardrail and Risk Desk', href: '/trade-check', kind: 'Guardrail' },
+  { label: 'Journal', detail: 'Behaviour journal, Weekly Mirror and memory', href: '/journal', kind: 'Journal' },
+  { label: 'Autopsy', detail: 'True-P&L, tax buckets and expiry guardrail', href: '/autopsy', kind: 'Phase 3' },
+  { label: 'Research', detail: 'Cited filing search and Portfolio X-Ray', href: '/research', kind: 'Phase 4' },
+  { label: 'Capture', detail: 'Screenshot, voice and Hinglish input with confirm', href: '/capture', kind: 'Phase 5' },
+  { label: 'Lab', detail: 'Honest backtest ledger, scenarios and alerts', href: '/lab', kind: 'Phase 6' },
   { label: 'Portfolio', detail: 'Live company lookup', href: '/portfolio', kind: 'Page' },
   { label: 'Workspace', detail: 'Sample research session', href: '/workspace', kind: 'Page' },
   { label: 'AAPL', detail: 'Apple Inc. · live lookup', href: '/portfolio?symbol=AAPL', kind: 'Symbol' },
@@ -100,13 +109,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative flex items-center px-5 text-[13px] font-medium transition-colors ${
+                  className={`relative flex items-center px-3 text-[13px] xl:px-5 font-medium transition-colors ${
                     active ? 'text-[#f4fbf0]' : 'text-[#8aa391] hover:text-[#dce8dc]'
                   }`}
                 >
                   {item.label}
                   <span
-                    className={`absolute inset-x-5 bottom-0 h-px ${
+                    className={`absolute inset-x-3 bottom-0 h-px xl:inset-x-5 ${
                       active ? 'bg-[#1ad96b]' : 'bg-transparent'
                     }`}
                   />
@@ -152,15 +161,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <nav className="fixed bottom-0 left-0 z-40 grid w-full grid-cols-4 border-t border-[#17301f] bg-[#041009]/95 backdrop-blur-xl md:hidden">
-        {navItems.map((item) => {
+      <nav className="fixed bottom-0 left-0 z-40 grid w-full grid-cols-5 border-t border-[#17301f] bg-[#041009]/95 backdrop-blur-xl md:hidden">
+        {navItems.filter((item) => ['Dashboard','Trade Check','Journal','Portfolio','Workspace'].includes(item.label)).map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
           return (
             <Link
               key={item.href}
               href={item.href}
-              className={`relative flex flex-col items-center gap-1 px-3 py-3 text-[11px] font-medium ${
+              className={`relative flex flex-col items-center gap-1 px-1 py-3 text-[10px] font-medium ${
                 active ? 'text-[#f4fbf0]' : 'text-[#718474]'
               }`}
             >

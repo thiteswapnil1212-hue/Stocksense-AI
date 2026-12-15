@@ -8,12 +8,12 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "tsc lib/domain/trade-check.ts lib/domain/journal.ts lib/domain/phase3.ts lib/domain/research.ts lib/domain/capture.ts lib/domain/lab.ts --module commonjs --target es2020 --outDir .test-build && node --test tests/trade-check.test.mjs tests/journal.test.mjs tests/phases.test.mjs"
+    "test": "tsc lib/domain/trade-check.ts lib/domain/journal.ts lib/domain/phase3.ts lib/domain/research.ts lib/domain/capture.ts lib/domain/lab.ts --module commonjs --target es2020 --outDir .test-build && tsc lib/auth/server.ts --module commonjs --target es2020 --outDir .test-build-auth && node --test tests/trade-check.test.mjs tests/journal.test.mjs tests/phases.test.mjs tests/neon-auth.test.mjs"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
-    "@supabase/supabase-js": "^2.120.0",
     "@upstash/redis": "^1.38.0",
     "clsx": "^2.1.1",
     "framer-motion": "^11.0.0",

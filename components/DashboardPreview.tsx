@@ -355,6 +355,28 @@ export function DashboardPreview() {
             </p>
           </aside>
         </section>
+
+        <section className="border-t border-[#17301f] py-10">
+          <p className="terminal-label">Decision system · Phases 1–6</p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#f4fbf0]">Plan. Check. Review. Prove.</h2>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {[
+              ['Trade Check', 'PASS / RESIZE / STOP before execution', '/trade-check'],
+              ['Journal', 'Behaviour memory and Weekly Mirror', '/journal'],
+              ['Autopsy', 'True-P&L, tax buckets, expiry guardrail', '/autopsy'],
+              ['Research', 'Cited filing search and Portfolio X-Ray', '/research'],
+              ['Capture', 'Screenshot, voice, Hinglish — confirm first', '/capture'],
+              ['Lab', 'Honest backtest ledger, scenarios, alerts', '/lab'],
+            ].map(([label, detail, href]) => (
+              <a key={href} href={href} className="terminal-panel block p-5">
+                <span className="text-base font-semibold text-[#f4fbf0]">{label}</span>
+                <span className="mt-1 block text-sm leading-6 text-[#8aa391]">{detail}</span>
+                <span className="mt-3 block font-mono text-[10px] uppercase tracking-[0.18em] text-[#1ad96b]">Open →</span>
+              </a>
+            ))}
+          </div>
+          <p className="mt-4 text-xs leading-5 text-[#718474]">Demo/sample data is labelled inside each module. No tips, targets, predictions or order placement.</p>
+        </section>
       </main>
     </div>
   );

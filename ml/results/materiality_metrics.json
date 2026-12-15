@@ -1,0 +1,33 @@
+{
+  "provenance": "STARTER model: repo SAMPLE sentences + hand-written synthetic headlines. NOT trained on real filings.",
+  "evaluations": [
+    {
+      "dataset": "repo sample sentences, leave-one-out",
+      "n": 16,
+      "positives": 10,
+      "tfidf_logreg_accuracy": 0.75,
+      "tfidf_logreg_f1": 0.8,
+      "keyword_baseline_accuracy": 0.75,
+      "keyword_baseline_f1": 0.75
+    },
+    {
+      "dataset": "repo + starter headlines, stratified 5-fold",
+      "n": 52,
+      "positives": 28,
+      "tfidf_logreg_accuracy": 0.712,
+      "tfidf_logreg_f1": 0.737,
+      "keyword_baseline_accuracy": 0.904,
+      "keyword_baseline_f1": 0.902
+    }
+  ],
+  "warning": "Tiny-n metrics have huge variance. Real accuracy is unknown until labelled real announcements exist.",
+  "artifact": {
+    "path": "models/materiality_starter.pkl",
+    "size_kb": 19.3
+  },
+  "sanity_examples": {
+    "promoter pledges 10 percent stake": 0.731,
+    "notice of annual general meeting": 0.251,
+    "quarterly profit falls sharply guidance cut": 0.583
+  }
+}
